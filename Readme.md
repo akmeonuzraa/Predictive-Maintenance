@@ -50,6 +50,8 @@ A Streamlit MVP with three things:
 
 The dataset (UCI AI4I 2020) simulates **machining-tool sensors**, not trucks. We map the columns to engine/component equivalents and assign rows to a fictional fleet. The goal is to demonstrate the **approach** (predict → explain → act), not production accuracy on real vehicles.
 
+Dataset: UCI AI4I 2020 (synthetic, 10,000 rows). vehicle_id values are synthetic.
+
 ## 8. Pitch in 30 seconds
 
 > Fleet managers lose money to unplanned breakdowns. Our app scores every truck's failure risk, explains the top causes, and hands the mechanic a work order in French or Arabic. Recall on failures goes from X% to Y%, which on a 40-truck fleet saves about Z MAD per year under stated assumptions.
