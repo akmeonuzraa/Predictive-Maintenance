@@ -52,6 +52,13 @@ The dataset (UCI AI4I 2020) simulates **machining-tool sensors**, not trucks. We
 
 Dataset: UCI AI4I 2020 (synthetic, 10,000 rows). vehicle_id values are synthetic.
 
+## Findings
+- Failure rate is about 3.4%, so the dataset is strongly imbalanced.
+- Drop UDI and Product ID as identifiers, and drop TWF, HDF, PWF, OSF, and RNF as target leakage.
+- Recall on failures is the chosen main metric because it measures detection of the rare failure class.
+- Monitor precision and PR-AUC alongside recall to control false alarms and assess ranking performance.
+- Accuracy alone is misleading: predicting no failure for every row would be about 96.6% accurate.
+
 ## 8. Pitch in 30 seconds
 
 > Fleet managers lose money to unplanned breakdowns. Our app scores every truck's failure risk, explains the top causes, and hands the mechanic a work order in French or Arabic. Recall on failures goes from X% to Y%, which on a 40-truck fleet saves about Z MAD per year under stated assumptions.
