@@ -57,7 +57,7 @@ def build_query(drivers):
     )
 
 
-def retrieve(drivers, k=3, min_score=0.0):
+def retrieve(drivers, k=3, min_score=0.0, diverse=True):
     vectorizer, document_matrix, documents = build_index()
     query = build_query(drivers)
     scores = cosine_similarity(
@@ -70,14 +70,18 @@ def retrieve(drivers, k=3, min_score=0.0):
         key=lambda index: (-scores[index], documents[index]["id"]),
     )
     results = []
+    seen_modes = set()
     for index in ranked:
         score = float(scores[index])
         if score < min_score:
             continue
         result = dict(documents[index])
+        if diverse and result["mode"] in seen_modes:
+            continue
         result["score"] = score
         results.append(result)
-        if len(results) == k:
+        seen_modes.add(result["mode"])
+        if len(results) >= k:
             break
     return results
 
