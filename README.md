@@ -59,6 +59,8 @@ Dataset: UCI AI4I 2020 (synthetic, 10,000 rows). vehicle_id values are synthetic
 - Monitor precision and PR-AUC alongside recall to control false alarms and assess ranking performance.
 - Accuracy alone is misleading: predicting no failure for every row would be about 96.6% accurate.
 
+Predictions on split='train' rows are in-sample; the honest metrics come from the test split only.
+
 ## 8. Pitch in 30 seconds
 
 > Fleet managers lose money to unplanned breakdowns. Our app scores every truck's failure risk, explains the top causes, and hands the mechanic a work order in French or Arabic. Recall on failures goes from X% to Y%, which on a 40-truck fleet saves about Z MAD per year under stated assumptions.
