@@ -20,6 +20,7 @@ from backend import (
     LEVELS,
     alert_threshold,
     classify_risks,
+    format_risk_pct,
     level,
     level_label,
 )
@@ -29,12 +30,12 @@ LOG_PATH = ROOT / "logs" / "fleet_chat.log"
 CRITICAL_RISK_FRACTION = LEVELS["critical"]["top_fraction"]
 HIGH_RISK = LEVELS["high"]["minimum_risk"]
 ALERT_THRESHOLD = alert_threshold()
-NUMBER_PATTERN = re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)?%?")
+NUMBER_PATTERN = re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?%?")
 TRUCK_PATTERN = re.compile(r"\bTRK-(\d+)\b", re.IGNORECASE)
 _cache = {}
 _logger = None
 
-SYSTEM_PROMPT = """You are an assistant for a truck fleet. Answer ONLY from the supplied pandas-computed facts. Never invent trucks, numbers, or causes. If the question is not about this fleet's data, answer in one sentence that you can only help with this fleet data. For fleet questions, answer in 2 to 4 short sentences. Reply in the language of the question (fr, en or ar) unless a language is given. Always cite truck IDs exactly as written in the facts. Use the supplied facts as the only source; do not perform text-to-SQL or infer facts that are not present."""
+SYSTEM_PROMPT = """You are an assistant for a truck fleet. Answer ONLY from the supplied pandas-computed facts. Never invent trucks, numbers, or causes. riskiest_top10 contains ONLY the highest-risk trucks: never use it for questions about lowest, safest or average risk; use lowest_5, min_risk, median_risk, mean_risk for those. If the needed information is not in the facts, say you do not have it. If the question is not about this fleet's data, answer in one sentence that you can only help with the fleet data. For fleet questions, answer in 2 to 4 short sentences. Reply in the language of the question (fr, en or ar) unless a language is given. Always cite truck IDs exactly as written in the facts. Use the supplied facts as the only source; do not perform text-to-SQL or infer facts that are not present."""
 
 SCOPE_TERMS = {
     "en": (
@@ -60,21 +61,33 @@ REFUSALS = {
 FALLBACKS = {
     "en": {
         "critical": "The fleet has {count} critical-risk trucks.",
-        "truck": "{truck} ranks {rank} with a risk of {risk}% ({level}); its top drivers are {drivers}.",
-        "top": "Inspect {truck} first: its risk is {risk}%. The fleet has {critical} critical-risk trucks.",
-        "summary": "The fleet has {fleet_size} trucks: {critical} critical, {high} high, and {medium} medium risk. The riskiest is {truck} at {risk}%.",
+        "truck": "{truck} ranks {rank} with a risk of {risk} ({level}); its top drivers are {drivers}.",
+        "top": "Inspect {truck} first: its risk is {risk}. The fleet has {critical} critical-risk trucks.",
+        "summary": "The fleet has {fleet_size} trucks: {critical} critical, {high} high, and {medium} medium risk. The riskiest is {truck} at {risk}.",
+        "lowest": "Among the lowest-risk trucks is {truck} at {risk}. {below_one} trucks are below 1% risk.",
+        "average": "The fleet mean risk is {mean}; the median risk is {median}.",
+        "top_n": "Top {count} riskiest trucks: {trucks}.",
+        "level_count": "The fleet has {count} {level}-risk trucks.",
     },
     "fr": {
         "critical": "La flotte compte {count} camions à risque critique.",
-        "truck": "{truck} est au rang {rank}, avec un risque de {risk} % ({level}) ; ses principaux facteurs sont {drivers}.",
-        "top": "Inspectez d'abord {truck} : son risque est de {risk} %. La flotte compte {critical} camions à risque critique.",
-        "summary": "La flotte compte {fleet_size} camions : {critical} à risque critique, {high} élevé et {medium} moyen. Le plus risqué est {truck}, à {risk} %.",
+        "truck": "{truck} est au rang {rank}, avec un risque de {risk} ({level}) ; ses principaux facteurs sont {drivers}.",
+        "top": "Inspectez d'abord {truck} : son risque est de {risk}. La flotte compte {critical} camions à risque critique.",
+        "summary": "La flotte compte {fleet_size} camions : {critical} à risque critique, {high} élevé et {medium} moyen. Le plus risqué est {truck}, à {risk}.",
+        "lowest": "Parmi les camions les moins à risque : {truck}, à {risk}. {below_one} camions sont sous 1 % de risque.",
+        "average": "Le risque moyen est de {mean} et le risque médian de {median}.",
+        "top_n": "Les {count} camions les plus risqués : {trucks}.",
+        "level_count": "La flotte compte {count} camions à risque {level}.",
     },
     "ar": {
         "critical": "يوجد في الأسطول {count} شاحنات ذات مخاطر حرجة.",
-        "truck": "الشاحنة {truck} في المرتبة {rank} بمخاطر {risk}% ({level})؛ أبرز العوامل: {drivers}.",
-        "top": "افحص الشاحنة {truck} أولاً؛ مستوى المخاطر {risk}%. يوجد {critical} شاحنات ذات مخاطر حرجة.",
-        "summary": "يضم الأسطول {fleet_size} شاحنة: {critical} حرجة، و{high} مرتفعة، و{medium} متوسطة المخاطر. الأعلى خطراً هي {truck} بنسبة {risk}%.",
+        "truck": "الشاحنة {truck} في المرتبة {rank} بمخاطر {risk} ({level})؛ أبرز العوامل: {drivers}.",
+        "top": "افحص الشاحنة {truck} أولاً؛ مستوى المخاطر {risk}. يوجد {critical} شاحنات ذات مخاطر حرجة.",
+        "summary": "يضم الأسطول {fleet_size} شاحنة: {critical} حرجة، و{high} مرتفعة، و{medium} متوسطة المخاطر. الأعلى خطراً هي {truck} بنسبة {risk}.",
+        "lowest": "من بين الشاحنات الأقل خطراً: {truck} بنسبة {risk}. عدد الشاحنات التي يقل خطرها عن 1% هو {below_one}.",
+        "average": "متوسط مخاطر الأسطول {mean}، والوسيط {median}.",
+        "top_n": "أعلى {count} شاحنات خطراً: {trucks}.",
+        "level_count": "يوجد {count} شاحنة بمستوى خطر {level}.",
     },
 }
 
@@ -129,7 +142,10 @@ def build_facts(question):
     sorted_fleet = predictions.sort_values(
         ["risk"], ascending=False, kind="stable"
     )
-    top10 = sorted_fleet.head(10)
+    riskiest_top10 = sorted_fleet.head(10)
+    lowest_5 = predictions.sort_values(
+        "risk", ascending=True, kind="stable"
+    ).head(5)
     top50 = sorted_fleet.head(50)
 
     driver_counts = (
@@ -154,19 +170,29 @@ def build_facts(question):
         "n_critical": int((risk_levels == "critical").sum()),
         "n_high": int((risk_levels == "high").sum()),
         "n_medium": int((risk_levels == "medium").sum()),
-        "n_low": int((risk_levels == "low").sum()),
+        "n_below_1pct": int((risk < 0.01).sum()),
+        "min_risk": format_risk_pct(float(risk.min())),
+        "median_risk": format_risk_pct(float(risk.median())),
+        "mean_risk": format_risk_pct(float(risk.mean())),
         "level_counts": {
             name: int((risk_levels == name).sum()) for name in LEVELS
         },
         "n_model_alerts": int((risk >= threshold).sum()),
-        "mean_risk_pct": round(float(risk.mean() * 100), 3),
-        "riskiest_trucks": [
+        "n_low": int((risk < threshold).sum()),
+        "riskiest_top10": [
             {
                 "vehicle_id": str(vehicle_id),
-                "risk_pct": round(float(row["risk"] * 100), 3),
+                "risk_pct": format_risk_pct(float(row["risk"])),
                 "drivers": _drivers(row),
             }
-            for vehicle_id, row in top10.iterrows()
+            for vehicle_id, row in riskiest_top10.iterrows()
+        ],
+        "lowest_5": [
+            {
+                "vehicle_id": str(vehicle_id),
+                "risk_pct": format_risk_pct(float(row["risk"])),
+            }
+            for vehicle_id, row in lowest_5.iterrows()
         ],
         "top50_most_frequent_driver": most_frequent,
         "top_risk_sample_size": 50,
@@ -188,8 +214,9 @@ def build_facts(question):
                 "requested_id": requested.group(0),
                 "exists": True,
                 "vehicle_id": canonical_id,
-                "risk_pct": round(float(row["risk"] * 100), 3),
+                "risk_pct": format_risk_pct(float(row["risk"])),
                 "rank": rank,
+                "level_key": raw_level,
                 "level": level_label(raw_level, "en"),
                 "drivers": _drivers(row),
             }
@@ -223,7 +250,7 @@ def _allowed_numbers(facts):
         if (value := _number_value(match)) is not None
     }
     for key in ("critical_risk_top_fraction_pct", "high_risk_threshold_pct",
-                "model_alert_threshold_pct", "mean_risk_pct"):
+                "model_alert_threshold_pct", "mean_risk"):
         value = _number_value(str(facts[key]))
         if value is not None:
             allowed.add((value / Decimal(100)).normalize())
@@ -278,7 +305,7 @@ def _matches_key_facts(answer, question, facts, language):
         for term in ("inspect", "inspecter", "en premier", "أولاً", "أولا")
     )
     if asks_first:
-        top_id = facts["riskiest_trucks"][0]["vehicle_id"]
+        top_id = facts["riskiest_top10"][0]["vehicle_id"]
         first_sentence = re.split(r"[.!?؟]", answer, maxsplit=1)[0]
         mentioned = TRUCK_PATTERN.findall(first_sentence)
         if not mentioned or f"TRK-{mentioned[0]}".upper() != top_id.upper():
@@ -311,14 +338,7 @@ def _fallback_answer(question, facts, language):
             truck=lookup["vehicle_id"],
             rank=lookup["rank"],
             risk=lookup["risk_pct"],
-            level=level_label(
-                _risk_level(
-                    lookup["risk_pct"] / 100,
-                    lookup["rank"],
-                    facts["fleet_size"],
-                ),
-                language,
-            ),
+            level=level_label(lookup["level_key"], language),
             drivers=driver_text,
         )
     if any(term in lowered for term in ("critical", "critique", "حرجة", "حرج")):
@@ -328,7 +348,7 @@ def _fallback_answer(question, facts, language):
 
 def _summary_answer(facts, language):
     templates = FALLBACKS[language]
-    top = facts["riskiest_trucks"][0]
+    top = facts["riskiest_top10"][0]
     return templates["summary"].format(
         fleet_size=facts["fleet_size"],
         critical=facts["n_critical"],
@@ -344,9 +364,57 @@ def _deterministic_answer(question, facts, language):
     if TRUCK_PATTERN.search(normalized):
         return _fallback_answer(question, facts, language)
     if any(term in normalized for term in (
+        "lowest", "least risk", "safest", "minimum", "plus faible",
+        "moins risqué", "moins à risque", "plus sûr", "الأقل", "الأكثر أمانا",
+    )):
+        lowest = facts["lowest_5"][0]
+        return FALLBACKS[language]["lowest"].format(
+            truck=lowest["vehicle_id"],
+            risk=lowest["risk_pct"],
+            below_one=facts["n_below_1pct"],
+        )
+    count_intent = any(
+        term in normalized
+        for term in ("how many", "count", "number", "combien", "nombre", "كم")
+    )
+    medium_count_intent = count_intent and any(
+        term in normalized for term in ("medium", "moyen", "moyenne", "متوسط", "متوسطة")
+    )
+    if not medium_count_intent and any(term in normalized for term in (
+        "average", "mean", "median", "moyen", "médian", "متوسط",
+    )):
+        return FALLBACKS[language]["average"].format(
+            mean=facts["mean_risk"],
+            median=facts["median_risk"],
+        )
+    top_n = re.search(
+        r"\btop\s*(\d{1,2})\b|\b(\d{1,2})\s+plus\s+risqu\w*|"
+        r"(?:أعلى|الأعلى)\s*(\d{1,2})",
+        normalized,
+    )
+    if top_n:
+        count = min(10, max(1, int(next(group for group in top_n.groups() if group))))
+        trucks = facts["riskiest_top10"][:count]
+        listing = ", ".join(
+            f"{truck['vehicle_id']} ({truck['risk_pct']})" for truck in trucks
+        )
+        return FALLBACKS[language]["top_n"].format(count=count, trucks=listing)
+    if count_intent:
+        level_terms = {
+            "high": ("high", "élevé", "élevée", "مرتفع", "مرتفعة"),
+            "medium": ("medium", "moyen", "moyenne", "متوسط", "متوسطة"),
+            "low": ("low", "faible", "منخفض", "منخفضة"),
+        }
+        for risk_level, terms in level_terms.items():
+            if any(term in normalized for term in terms):
+                return FALLBACKS[language]["level_count"].format(
+                    count=facts["level_counts"][risk_level],
+                    level=level_label(risk_level, language),
+                )
+    if any(term in normalized for term in (
         "first", "highest", "riskiest", "premier", "plus risqué", "أولا", "أولاً", "الأخطر"
     )):
-        top = facts["riskiest_trucks"][0]
+        top = facts["riskiest_top10"][0]
         return FALLBACKS[language]["top"].format(
             truck=top["vehicle_id"],
             risk=top["risk_pct"],

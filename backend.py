@@ -96,6 +96,21 @@ def level_color(risk_level):
     return LEVELS[risk_level]["color"]
 
 
+def format_risk_pct(risk):
+    try:
+        value = float(risk)
+    except (TypeError, ValueError):
+        return "—"
+    if not math.isfinite(value):
+        return "—"
+    percentage = value * 100
+    if percentage >= 99.9:
+        return "> 99.9%"
+    if percentage >= 1:
+        return f"{percentage:.1f}%"
+    return "0%" if percentage == 0 else f"{percentage:.3g}%"
+
+
 def load_predictions():
     predictions = pd.read_csv(DATA_PATH)
     for index in range(1, 4):
@@ -213,20 +228,8 @@ def explain(vehicle_id, language):
 
 def ask_fleet(question):
     try:
-        from fleet_chat import (
-            REFUSALS,
-            _detect_language,
-            _fallback_answer,
-            _in_scope,
-            ask_fleet as ask_with_llm,
-            build_facts,
-        )
+        from fleet_chat import ask_fleet as ask_with_llm
 
-        language = _detect_language(question)
-        if os.getenv("LLM_PROVIDER", "ollama").strip().lower() == "none":
-            if not _in_scope(question, language):
-                return REFUSALS[language]
-            return _fallback_answer(question, build_facts(question), language)
         return ask_with_llm(question)
     except Exception:
         return "I can only help with this fleet's data."

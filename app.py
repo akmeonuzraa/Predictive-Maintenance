@@ -17,6 +17,7 @@ try:
         ask_fleet,
         explain,
         explanation_unavailable_reason,
+        format_risk_pct,
         level,
         level_color,
         level_label,
@@ -45,6 +46,12 @@ except ModuleNotFoundError as exc:
 
     def level_label(risk_level, language):
         return LEVELS[risk_level]["labels"][language]
+
+    def format_risk_pct(risk):
+        percentage = float(risk) * 100
+        if percentage >= 99.9:
+            return "> 99.9%"
+        return f"{percentage:.1f}%" if percentage >= 1 else f"{percentage:.3g}%"
 
     def explanation_unavailable_reason(vehicle_id, language):
         return None
@@ -138,18 +145,6 @@ def clean(value):
     if not text or text.lower() in {"none", "nan"}:
         return "—"
     return re.sub(r"\b(?:none|nan)\b", "—", text, flags=re.IGNORECASE)
-
-
-def format_risk(value):
-    text = clean(value)
-    if text == "—":
-        return text
-    risk = float(text)
-    if not pd.notna(risk):
-        return "—"
-    if risk >= 0.999:
-        return "> 99.9%"
-    return f"{risk:.1%}"
 
 
 # ---------- header controls ----------
@@ -282,7 +277,7 @@ level_counts = df["lv"].value_counts().reindex(LEVELS, fill_value=0)
 n_crit, n_high, avg = int(level_counts["critical"]), int(level_counts["high"]), float(df["risk"].mean())
 
 # ---------- KPIs ----------
-for col, num, lab, c in zip(st.columns(3), (len(df), n_crit, format_risk(avg)), (t["kpi_fleet"], t["kpi_crit"], t["kpi_avg"]),
+for col, num, lab, c in zip(st.columns(3), (len(df), n_crit, format_risk_pct(avg)), (t["kpi_fleet"], t["kpi_crit"], t["kpi_avg"]),
                             (P["a"], P["c"], P["b"])):
     col.markdown(f'<div class="glass kpi" style="--c:{c}"><b>{clean(num)}</b><span>{clean(lab)}</span></div>', unsafe_allow_html=True)
 st.caption(" · ".join(
@@ -302,7 +297,7 @@ for r in df.head(50).itertuples():
     drv = html.escape(drv)
     vehicle_id = html.escape(clean(r.vehicle_id))
     rows += (f'<tr><td><b>{vehicle_id}</b></td><td><div class="bar"><i style="width:{r.risk*100:.0f}%;background:{c}"></i></div></td>'
-             f'<td>{format_risk(r.risk)}</td><td><span class="badge" style="--c:{c}">{level_label(r.lv, lang)}</span></td><td>{drv}</td></tr>')
+             f'<td>{format_risk_pct(r.risk)}</td><td><span class="badge" style="--c:{c}">{level_label(r.lv, lang)}</span></td><td>{drv}</td></tr>')
 st.markdown(f'<div class="tbl" dir="{"rtl" if ar else "ltr"}"><table><tr><th>ID</th><th>{t["risk"]}</th><th>%</th>'
             f'<th>{t["level"]}</th><th>SHAP</th></tr>{rows}</table></div>', unsafe_allow_html=True)
 if len(df) > 50:
@@ -317,9 +312,9 @@ lv_color = level_color(lv)
 c1, c2, c3 = st.columns([1, 1.3, 1.5])
 
 with c1:
-    st.markdown(f'<div class="glass"><div class="ring" style="--c:{COL[lv_color]};--p:{row.risk*100:.0f}"><div>{format_risk(row.risk)}</div></div></div>',
+    st.markdown(f'<div class="glass"><div class="ring" style="--c:{COL[lv_color]};--p:{row.risk*100:.0f}"><div>{format_risk_pct(row.risk)}</div></div></div>',
                 unsafe_allow_html=True)
-    st.metric(t["risk"], format_risk(row.risk), delta=f"{(row.risk-avg)*100:+.0f} pts {t['vs']}", delta_color="inverse")
+    st.metric(t["risk"], format_risk_pct(row.risk), delta=f"{(row.risk-avg)*100:+.0f} pts {t['vs']}", delta_color="inverse")
 
 with c2:
     st.markdown(f'<div class="lbl">{t["drivers"]}</div>', unsafe_allow_html=True)
@@ -454,7 +449,7 @@ def make_pdf():
     _ = c.setFont(fb, 8)
     _ = c.drawCentredString(px + 65, H - 68, sh(level_label(lv, lang)))
     _ = c.setFont(fb, 22)
-    _ = c.drawCentredString(px + 65, H - 92, format_risk(row.risk))
+    _ = c.drawCentredString(px + 65, H - 92, format_risk_pct(row.risk))
 
     y = H - 160
     y = sec(t["severity"] + " / " + t["urgency"], y)
