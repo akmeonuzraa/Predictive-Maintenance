@@ -156,17 +156,17 @@ def _below_threshold_response(language):
         "fr": (
             "Aucun signal de panne détecté",
             "Aucune action requise, surveillance habituelle",
-            "Aucune",
+            "Aucune urgence",
         ),
         "en": (
             "No failure signal detected",
             "No action required; continue routine monitoring",
-            "None",
+            "Not urgent",
         ),
         "ar": (
             "لم يتم اكتشاف أي مؤشر على عطل",
             "لا يلزم اتخاذ إجراء؛ تابع المراقبة المعتادة",
-            "لا يوجد",
+            "غير مستعجل",
         ),
     }
     return _guardrail_response(

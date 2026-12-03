@@ -1790,7 +1790,7 @@
     "severity_label": "Low",
     "probable_cause": "No failure signal detected",
     "recommended_action": "No action required; continue routine monitoring",
-    "urgency": "None",
+    "urgency": "Not urgent",
     "sources": [],
     "_retrieval": [],
     "_guardrail": "below_threshold"
@@ -1820,7 +1820,7 @@
     "severity_label": "Low",
     "probable_cause": "No failure signal detected",
     "recommended_action": "No action required; continue routine monitoring",
-    "urgency": "None",
+    "urgency": "Not urgent",
     "sources": [],
     "_retrieval": [],
     "_guardrail": "below_threshold"
@@ -1850,7 +1850,7 @@
     "severity_label": "Low",
     "probable_cause": "No failure signal detected",
     "recommended_action": "No action required; continue routine monitoring",
-    "urgency": "None",
+    "urgency": "Not urgent",
     "sources": [],
     "_retrieval": [],
     "_guardrail": "below_threshold"
@@ -2192,7 +2192,7 @@
     "severity_label": "Low",
     "probable_cause": "No failure signal detected",
     "recommended_action": "No action required; continue routine monitoring",
-    "urgency": "None",
+    "urgency": "Not urgent",
     "sources": [],
     "_retrieval": [],
     "_guardrail": "below_threshold"

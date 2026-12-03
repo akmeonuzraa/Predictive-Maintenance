@@ -139,24 +139,49 @@ def explanation_unavailable_reason(vehicle_id, language):
 def _normalize_explanation(result, language):
     if not isinstance(result, dict):
         return None
+    defaults = {
+        "en": (
+            "No failure signal detected",
+            "No action required, routine monitoring",
+            "Not urgent",
+        ),
+        "fr": (
+            "Aucun signal de panne détecté",
+            "Aucune action requise, surveillance habituelle",
+            "Aucune urgence",
+        ),
+        "ar": (
+            "لم يتم رصد أي إشارة عطل",
+            "لا يلزم أي إجراء، مراقبة اعتيادية",
+            "غير مستعجل",
+        ),
+    }
+    fallback_fields = dict(zip(
+        ("probable_cause", "recommended_action", "urgency"),
+        defaults[language],
+    ))
+    normalized_fields = {}
+    for key, fallback in fallback_fields.items():
+        value = result.get(key)
+        if value is None or (
+            isinstance(value, str)
+            and value.strip() in {"", "None", "none", "nan", "NaN"}
+        ):
+            value = fallback
+        if not isinstance(value, str):
+            return None
+        normalized_fields[key] = value
     severity_code = result.get("severity_code", result.get("severity"))
     severity = result.get("severity_label") or result.get("severity")
     if severity_code in {"low", "medium", "high", "critical"}:
         severity = result.get("severity_label") or _localized_severity_label(
             severity_code, language
         )
-    if not all(
-        isinstance(result.get(key), str)
-        for key in ("probable_cause", "recommended_action", "urgency")
-    ):
-        return None
     if not isinstance(severity, str):
         return None
     return {
         "severity": severity,
-        "probable_cause": result["probable_cause"],
-        "recommended_action": result["recommended_action"],
-        "urgency": result["urgency"],
+        **normalized_fields,
         "severity_code": severity_code,
         "guardrail": result.get("guardrail", result.get("_guardrail")),
     }

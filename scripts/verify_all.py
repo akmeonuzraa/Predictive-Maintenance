@@ -137,7 +137,10 @@ def c_app():
         idx = next((i for i, o in enumerate(str(x) for x in w.options)
                     if "العربية" in o or o.strip().upper() in ("AR", "ARABIC")), None)
         if idx is not None:
-            w.select_index(idx)
+            if hasattr(w, "select_index"):
+                w.select_index(idx)
+            else:
+                w.set_value(list(w.options)[idx])
             at.run()
             b = bad_of(at)
             rep("Arabic UI: no exception, no None/nan", not at.exception and not b, str(b))

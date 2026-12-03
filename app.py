@@ -128,7 +128,7 @@ T = {
 PDF_COL = {"c": "#e0143c", "h": "#d98c00", "l": "#0a9f6e"}
 
 
-def display_text(value):
+def clean(value):
     if value is None or pd.isna(value):
         return "—"
     text = str(value).strip()
@@ -138,9 +138,10 @@ def display_text(value):
 
 
 def format_risk(value):
-    if value is None or pd.isna(value):
-        return "—"
-    risk = float(value)
+    text = clean(value)
+    if text == "—":
+        return text
+    risk = float(text)
     if not pd.notna(risk):
         return "—"
     if risk >= 0.999:
@@ -280,7 +281,7 @@ n_crit, n_high, avg = int(level_counts["critical"]), int(level_counts["high"]), 
 # ---------- KPIs ----------
 for col, num, lab, c in zip(st.columns(3), (len(df), n_crit, format_risk(avg)), (t["kpi_fleet"], t["kpi_crit"], t["kpi_avg"]),
                             (P["a"], P["c"], P["b"])):
-    col.markdown(f'<div class="glass kpi" style="--c:{c}"><b>{num}</b><span>{lab}</span></div>', unsafe_allow_html=True)
+    col.markdown(f'<div class="glass kpi" style="--c:{c}"><b>{clean(num)}</b><span>{clean(lab)}</span></div>', unsafe_allow_html=True)
 st.caption(" · ".join(
     f"{level_label(name, lang)}: {int(level_counts[name])}"
     for name in ("critical", "high", "medium", "low")
@@ -292,11 +293,11 @@ rows = ""
 for r in df.head(50).itertuples():
     c = COL[level_color(r.lv)]
     drv = " · ".join(
-        text for text in (display_text(r.driver_1), display_text(r.driver_2), display_text(r.driver_3))
+        text for text in (clean(r.driver_1), clean(r.driver_2), clean(r.driver_3))
         if text != "—"
     )
     drv = html.escape(drv)
-    vehicle_id = html.escape(display_text(r.vehicle_id))
+    vehicle_id = html.escape(clean(r.vehicle_id))
     rows += (f'<tr><td><b>{vehicle_id}</b></td><td><div class="bar"><i style="width:{r.risk*100:.0f}%;background:{c}"></i></div></td>'
              f'<td>{format_risk(r.risk)}</td><td><span class="badge" style="--c:{c}">{level_label(r.lv, lang)}</span></td><td>{drv}</td></tr>')
 st.markdown(f'<div class="tbl" dir="{"rtl" if ar else "ltr"}"><table><tr><th>ID</th><th>{t["risk"]}</th><th>%</th>'
@@ -321,7 +322,7 @@ with c2:
     st.markdown(f'<div class="lbl">{t["drivers"]}</div>', unsafe_allow_html=True)
     items = []
     for i, k in enumerate(("driver_1", "driver_2", "driver_3")):
-        s = display_text(row[k])
+        s = clean(row[k])
         if s != "—":
             m = re.findall(r"[-+]?\d*\.?\d+", s)
             items.append((re.sub(r"\s*\(?[-+]?\d*\.?\d+\)?\s*$", "", s) or s, abs(float(m[-1])) if m else 3 - i))
@@ -347,10 +348,10 @@ with c3:
         message = t["not_precomputed"] if missing_reason == "not_precomputed" else t["noexp"]
         st.markdown(f'<div class="glass">{message}</div>', unsafe_allow_html=True)
         ex = {}
-    sev_text = display_text(ex.get("severity"))
-    urg_text = display_text(ex.get("urgency"))
-    cause_text = display_text(ex.get("probable_cause"))
-    act_text = display_text(ex.get("recommended_action"))
+    sev_text = clean(ex.get("severity"))
+    urg_text = clean(ex.get("urgency"))
+    cause_text = clean(ex.get("probable_cause"))
+    act_text = clean(ex.get("recommended_action"))
     sev = html.escape(sev_text)
     urg = html.escape(urg_text)
     cause = html.escape(cause_text)
@@ -360,7 +361,7 @@ with c3:
       &nbsp; <span class="lbl">{t['urgency']}</span> <span class="badge" style="--c:{P['a']}">{urg}</span>
       <div class="lbl" style="margin-top:14px">{t['cause']}</div><div class="val">{cause}</div>
       <div class="lbl" style="margin-top:14px">{t['action']}</div><div class="val">{act}</div></div>""", unsafe_allow_html=True)
-    notes = st.text_area(t["notes"], key=f"notes_{vid}", height=90, placeholder=t["notes_ph"])
+    notes = clean(st.text_area(t["notes"], key=f"notes_{vid}", height=90, placeholder=t["notes_ph"]))
 
 
 # ---------- styled PDF work order ----------
@@ -391,7 +392,7 @@ def make_pdf():
     M = 42
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
-    c.setTitle(f"{t['wo']} {vid}")
+    _ = c.setTitle(f"{t['wo']} {vid}")
 
     def sh(s):
         s = str(s)
@@ -405,52 +406,52 @@ def make_pdf():
             return s
 
     def put(s, y, size=11, font=None, col="#14233b", x0=M, x1=W - M):
-        c.setFont(font or f, size)
-        c.setFillColor(HexColor(col))
-        c.drawRightString(x1, y, sh(s)) if ar else c.drawString(x0, y, str(s))
+        _ = c.setFont(font or f, size)
+        _ = c.setFillColor(HexColor(col))
+        _ = c.drawRightString(x1, y, sh(s)) if ar else c.drawString(x0, y, str(s))
 
     def put_ltr(s, x, y, size=11, font=None, col="#14233b"):
-        c.setFont(font or f, size)
-        c.setFillColor(HexColor(col))
-        c.drawString(x, y, str(s))
+        _ = c.setFont(font or f, size)
+        _ = c.setFillColor(HexColor(col))
+        _ = c.drawString(x, y, str(s))
 
     def para(s, y, size=11, font=None, col="#14233b", x0=M, x1=W - M):
         for ln in simpleSplit(str(s), font or f, size, x1 - x0):
-            put(ln, y, size, font, col, x0, x1)
+            _ = put(ln, y, size, font, col, x0, x1)
             y -= size + 4
         return y
 
     def sec(title, y):
         if ar and title == t["drivers"]:
-            put("عوامل الخطر", y, 9, fb, "#0086b8")
-            put_ltr("SHAP", M, y, 9, fb, "#0086b8")
+            _ = put("عوامل الخطر", y, 9, fb, "#0086b8")
+            _ = put_ltr("SHAP", M, y, 9, fb, "#0086b8")
         else:
-            put(title.upper() if not ar else title, y, 9, fb, "#0086b8")
-        c.setStrokeColor(HexColor("#cfe3ef"))
-        c.line(M, y - 6, W - M, y - 6)
+            _ = put(title.upper() if not ar else title, y, 9, fb, "#0086b8")
+        _ = c.setStrokeColor(HexColor("#cfe3ef"))
+        _ = c.line(M, y - 6, W - M, y - 6)
         return y - 24
 
     # header band
-    c.setFillColor(HexColor("#070b17"))
-    c.rect(0, H - 120, W, 120, stroke=0, fill=1)
-    c.setFillColor(HexColor("#00e5ff"))
-    c.rect(0, H - 123, W, 3, stroke=0, fill=1)
-    put(t["wo"], H - 50, 12, fb, "#00e5ff")
+    _ = c.setFillColor(HexColor("#070b17"))
+    _ = c.rect(0, H - 120, W, 120, stroke=0, fill=1)
+    _ = c.setFillColor(HexColor("#00e5ff"))
+    _ = c.rect(0, H - 123, W, 3, stroke=0, fill=1)
+    _ = put(t["wo"], H - 50, 12, fb, "#00e5ff")
     timestamp = dt.datetime.now().strftime("%Y-%m-%d  %H:%M")
     if ar:
-        put_ltr(vid, M, H - 86, 28, fb, "#ffffff")
-        put_ltr(timestamp, M, H - 106, 9, f, "#7fa6c9")
+        _ = put_ltr(vid, M, H - 86, 28, fb, "#ffffff")
+        _ = put_ltr(timestamp, M, H - 106, 9, f, "#7fa6c9")
     else:
-        put(vid, H - 86, 28, fb, "#ffffff")
-        put(timestamp, H - 106, 9, f, "#7fa6c9")
+        _ = put(vid, H - 86, 28, fb, "#ffffff")
+        _ = put(timestamp, H - 106, 9, f, "#7fa6c9")
     px = M if ar else W - M - 130
-    c.setFillColor(HexColor(PDF_COL[lv_color]))
-    c.roundRect(px, H - 102, 130, 50, 12, stroke=0, fill=1)
-    c.setFillColor(white)
-    c.setFont(fb, 8)
-    c.drawCentredString(px + 65, H - 68, sh(level_label(lv, lang)))
-    c.setFont(fb, 22)
-    c.drawCentredString(px + 65, H - 92, format_risk(row.risk))
+    _ = c.setFillColor(HexColor(PDF_COL[lv_color]))
+    _ = c.roundRect(px, H - 102, 130, 50, 12, stroke=0, fill=1)
+    _ = c.setFillColor(white)
+    _ = c.setFont(fb, 8)
+    _ = c.drawCentredString(px + 65, H - 68, sh(level_label(lv, lang)))
+    _ = c.setFont(fb, 22)
+    _ = c.drawCentredString(px + 65, H - 92, format_risk(row.risk))
 
     y = H - 160
     y = sec(t["severity"] + " / " + t["urgency"], y)
@@ -465,37 +466,37 @@ def make_pdf():
     y -= 8
     y = sec(t["notes"], y)
     bh = 96
-    c.setStrokeColor(HexColor("#cfe3ef"))
-    c.roundRect(M, y - bh + 14, W - 2 * M, bh, 8, stroke=1, fill=0)
-    if (notes or "").strip():
-        para(notes.strip()[:500], y - 4, 10, f, "#14233b", M + 10, W - M - 10)
+    _ = c.setStrokeColor(HexColor("#cfe3ef"))
+    _ = c.roundRect(M, y - bh + 14, W - 2 * M, bh, 8, stroke=1, fill=0)
+    if notes != "—" and notes.strip():
+        _ = para(notes.strip()[:500], y - 4, 10, f, "#14233b", M + 10, W - M - 10)
     else:
         for k in range(4):
-            c.line(M + 10, y - 14 - k * 20, W - M - 10, y - 14 - k * 20)
+            _ = c.line(M + 10, y - 14 - k * 20, W - M - 10, y - 14 - k * 20)
     y -= bh + 14
     for item in t["chk"]:
-        c.setStrokeColor(HexColor("#14233b"))
+        _ = c.setStrokeColor(HexColor("#14233b"))
         if ar:
-            c.rect(W - M - 10, y - 1, 10, 10)
-            put(item, y, 10.5, f, "#14233b", M, W - M - 18)
+            _ = c.rect(W - M - 10, y - 1, 10, 10)
+            _ = put(item, y, 10.5, f, "#14233b", M, W - M - 18)
         else:
-            c.rect(M, y - 1, 10, 10)
-            put(item, y, 10.5, f, "#14233b", M + 18, W - M)
+            _ = c.rect(M, y - 1, 10, 10)
+            _ = put(item, y, 10.5, f, "#14233b", M + 18, W - M)
         y -= 20
     # signatures + footer
     for lab, a, b in ((t["s1"], M, M + 200), (t["s2"], W - M - 200, W - M)):
-        c.setStrokeColor(HexColor("#14233b"))
-        c.line(a, 105, b, 105)
-        put(lab, 92, 9, f, "#5b6f8a", a, b)
-    c.setFillColor(HexColor("#00e5ff"))
-    c.rect(0, 0, W, 6, stroke=0, fill=1)
+        _ = c.setStrokeColor(HexColor("#14233b"))
+        _ = c.line(a, 105, b, 105)
+        _ = put(lab, 92, 9, f, "#5b6f8a", a, b)
+    _ = c.setFillColor(HexColor("#00e5ff"))
+    _ = c.rect(0, 0, W, 6, stroke=0, fill=1)
     footer_timestamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     if ar:
-        put(t["gen"], 40, 8, f, "#5b6f8a")
-        put_ltr(f"{vid} · {footer_timestamp}", M, 40, 8, f, "#5b6f8a")
+        _ = put(t["gen"], 40, 8, f, "#5b6f8a")
+        _ = put_ltr(f"{footer_timestamp} · {vid}", M, 40, 8, f, "#5b6f8a")
     else:
-        put(f"{t['gen']} {footer_timestamp}  ·  {vid}", 40, 8, f, "#5b6f8a")
-    c.save()
+        _ = put(f"{t['gen']} {footer_timestamp}  ·  {vid}", 40, 8, f, "#5b6f8a")
+    _ = c.save()
     return buf.getvalue()
 
 
@@ -520,11 +521,12 @@ st.markdown(f'<div class="sec">{t["chat"]}</div>', unsafe_allow_html=True)
 st.session_state.setdefault("msgs", [])
 q1, q2, _ = st.columns([1, 1, 2])
 pending = t["q1"] if q1.button(t["q1"], width="stretch") else t["q2"] if q2.button(t["q2"], width="stretch") else None
-question = st.chat_input(t["ph"]) or pending
+with st.container():
+    question = st.chat_input(t["ph"]) or pending
 if question:
     st.session_state.msgs.append(("user", question))
     try:
-        ans = display_text(ask_fleet(question))
+        ans = clean(ask_fleet(question))
         if ans == "—":
             ans = t["err"]
     except Exception:
@@ -533,17 +535,3 @@ if question:
 for role, msg in st.session_state.msgs[-12:]:
     with st.chat_message(role):
         st.write(msg)
-
-st.html("""
-<script>
-const navigation = performance.getEntriesByType("navigation")[0];
-const pageLoad = performance.timeOrigin;
-if (navigation && navigation.type === "reload" && window.__fleetScrollReset !== pageLoad) {
-    window.__fleetScrollReset = pageLoad;
-    window.setTimeout(() => {
-        const main = document.querySelector('[data-testid="stAppScrollToBottomContainer"]');
-        if (main) main.scrollTop = 0;
-    }, 500);
-}
-</script>
-""", unsafe_allow_javascript=True)
