@@ -87,6 +87,7 @@ T = {
            "dl": "⬇ Télécharger le bon de travail (PDF)", "chat": "ASSISTANT FLOTTE",
            "ph": "Quel camion inspecter en premier ?", "q1": "Quel camion inspecter en premier ?",
            "q2": "Combien d'alertes critiques ?", "empty": "Aucune donnée de flotte disponible.",
+           "analyzing": "Analyse de la flotte…",
            "noexp": "Explication indisponible pour ce camion.",
            "not_precomputed": "Explication non pré-calculée pour ce camion.", "err": "Réponse indisponible, réessaie.",
            "level": "Niveau", "lv": {"c": "CRITIQUE", "h": "ÉLEVÉ", "l": "NORMAL"}, "wo": "BON DE TRAVAIL",
@@ -102,6 +103,7 @@ T = {
            "dl": "⬇ Download work order (PDF)", "chat": "FLEET ASSISTANT",
            "ph": "Which truck should I inspect first?", "q1": "Which truck should I inspect first?",
            "q2": "How many critical alerts?", "empty": "No fleet data available.",
+           "analyzing": "Analyzing the fleet...",
            "noexp": "No explanation available for this truck.",
            "not_precomputed": "Explanation not precomputed for this truck.", "err": "Answer unavailable, please retry.",
            "level": "Level", "lv": {"c": "CRITICAL", "h": "HIGH", "l": "NORMAL"}, "wo": "WORK ORDER",
@@ -117,6 +119,7 @@ T = {
            "dl": "⬇ تنزيل أمر العمل (PDF)", "chat": "مساعد الأسطول",
            "ph": "أي شاحنة يجب فحصها أولاً؟", "q1": "أي شاحنة يجب فحصها أولاً؟",
            "q2": "كم عدد التنبيهات الحرجة؟", "empty": "لا توجد بيانات للأسطول.",
+           "analyzing": "جارٍ تحليل الأسطول...",
            "noexp": "لا يوجد شرح لهذه الشاحنة.",
            "not_precomputed": "لم يتم إعداد شرح مسبق لهذه الشاحنة.", "err": "الجواب غير متاح، حاول مجدداً.",
            "level": "المستوى", "lv": {"c": "حرج", "h": "مرتفع", "l": "عادي"}, "wo": "أمر عمل",
@@ -518,20 +521,30 @@ with c3:
 
 # ---------- chat ----------
 st.markdown(f'<div class="sec">{t["chat"]}</div>', unsafe_allow_html=True)
-st.session_state.setdefault("msgs", [])
+st.session_state.setdefault("chat", [])
+st.session_state.setdefault("chat_busy", False)
 q1, q2, _ = st.columns([1, 1, 2])
 pending = t["q1"] if q1.button(t["q1"], width="stretch") else t["q2"] if q2.button(t["q2"], width="stretch") else None
 with st.container():
     question = st.chat_input(t["ph"]) or pending
-if question:
-    st.session_state.msgs.append(("user", question))
+if question and not st.session_state.chat_busy:
+    st.session_state.chat_busy = True
+    st.session_state.chat.append({"role": "user", "content": question})
     try:
-        ans = clean(ask_fleet(question))
+        with st.spinner(t["analyzing"]):
+            answer = ask_fleet(question)
+        ans = clean(answer)
         if ans == "—":
             ans = t["err"]
     except Exception:
         ans = t["err"]
-    st.session_state.msgs.append(("assistant", ans))
-for role, msg in st.session_state.msgs[-12:]:
+    finally:
+        st.session_state.chat_busy = False
+    st.session_state.chat.append({"role": "assistant", "content": ans})
+for message in st.session_state.chat:
+    role, msg = message["role"], clean(message["content"])
     with st.chat_message(role):
-        st.write(msg)
+        if role == "assistant" and msg == t["err"]:
+            st.error(msg)
+        else:
+            st.write(msg)

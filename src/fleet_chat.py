@@ -62,16 +62,19 @@ FALLBACKS = {
         "critical": "The fleet has {count} critical-risk trucks.",
         "truck": "{truck} ranks {rank} with a risk of {risk}% ({level}); its top drivers are {drivers}.",
         "top": "Inspect {truck} first: its risk is {risk}%. The fleet has {critical} critical-risk trucks.",
+        "summary": "The fleet has {fleet_size} trucks: {critical} critical, {high} high, and {medium} medium risk. The riskiest is {truck} at {risk}%.",
     },
     "fr": {
         "critical": "La flotte compte {count} camions à risque critique.",
         "truck": "{truck} est au rang {rank}, avec un risque de {risk} % ({level}) ; ses principaux facteurs sont {drivers}.",
         "top": "Inspectez d'abord {truck} : son risque est de {risk} %. La flotte compte {critical} camions à risque critique.",
+        "summary": "La flotte compte {fleet_size} camions : {critical} à risque critique, {high} élevé et {medium} moyen. Le plus risqué est {truck}, à {risk} %.",
     },
     "ar": {
         "critical": "يوجد في الأسطول {count} شاحنات ذات مخاطر حرجة.",
         "truck": "الشاحنة {truck} في المرتبة {rank} بمخاطر {risk}% ({level})؛ أبرز العوامل: {drivers}.",
         "top": "افحص الشاحنة {truck} أولاً؛ مستوى المخاطر {risk}%. يوجد {critical} شاحنات ذات مخاطر حرجة.",
+        "summary": "يضم الأسطول {fleet_size} شاحنة: {critical} حرجة، و{high} مرتفعة، و{medium} متوسطة المخاطر. الأعلى خطراً هي {truck} بنسبة {risk}%.",
     },
 }
 
@@ -320,39 +323,73 @@ def _fallback_answer(question, facts, language):
         )
     if any(term in lowered for term in ("critical", "critique", "حرجة", "حرج")):
         return templates["critical"].format(count=facts["n_critical"])
+    return _summary_answer(facts, language)
+
+
+def _summary_answer(facts, language):
+    templates = FALLBACKS[language]
     top = facts["riskiest_trucks"][0]
-    return templates["top"].format(
+    return templates["summary"].format(
+        fleet_size=facts["fleet_size"],
+        critical=facts["n_critical"],
+        high=facts["n_high"],
+        medium=facts["n_medium"],
         truck=top["vehicle_id"],
         risk=top["risk_pct"],
-        critical=facts["n_critical"],
     )
+
+
+def _deterministic_answer(question, facts, language):
+    normalized = question.lower().strip()
+    if TRUCK_PATTERN.search(normalized):
+        return _fallback_answer(question, facts, language)
+    if any(term in normalized for term in (
+        "first", "highest", "riskiest", "premier", "plus risqué", "أولا", "أولاً", "الأخطر"
+    )):
+        top = facts["riskiest_trucks"][0]
+        return FALLBACKS[language]["top"].format(
+            truck=top["vehicle_id"],
+            risk=top["risk_pct"],
+            critical=facts["n_critical"],
+        )
+    if (
+        any(term in normalized for term in ("critical", "critique", "حرج"))
+        and any(term in normalized for term in ("how many", "count", "number", "combien", "nombre", "كم"))
+    ):
+        return FALLBACKS[language]["critical"].format(count=facts["n_critical"])
+    if any(term in normalized for term in ("summary", "overview", "résumé", "resume", "ملخص")):
+        return _summary_answer(facts, language)
+    return None
 
 
 def ask_fleet(question, language=None) -> str:
     started = time.perf_counter()
-    cache_key = (question, language)
+    question = str(question or "").strip()
+    normalized = question.lower()
+    resolved_language = _detect_language(question)
+    if resolved_language not in {"fr", "en", "ar"}:
+        raise ValueError("language must be 'fr', 'en', or 'ar'")
+    cache_key = (normalized, resolved_language)
     cached = _cache.get(cache_key)
     if cached is not None:
         _get_logger().info(
-            "question=%r language=%s latency_seconds=%.4f guard_triggered=False "
-            "llm_called=False cache_hit=True",
+            "question=%r language=%s path=fast latency_seconds=%.4f "
+            "guard_triggered=False llm_called=False cache_hit=True",
             question,
-            language or _detect_language(question),
+            resolved_language,
             time.perf_counter() - started,
         )
         return cached
 
-    resolved_language = language or _detect_language(question)
-    if resolved_language not in {"fr", "en", "ar"}:
-        raise ValueError("language must be 'fr', 'en', or 'ar'")
     guard_triggered = False
     llm_called = False
+    path = "fast"
 
     try:
-        if not _in_scope(question, resolved_language):
-            answer = REFUSALS[resolved_language]
-        else:
-            facts = build_facts(question)
+        facts = build_facts(question)
+        answer = _deterministic_answer(question, facts, resolved_language)
+        if answer is None:
+            path = "llm"
             payload = json.dumps(
                 {"question": question, "language": resolved_language, "facts": facts},
                 ensure_ascii=False,
@@ -363,8 +400,9 @@ def ask_fleet(question, language=None) -> str:
                 answer = call_llm(
                     SYSTEM_PROMPT,
                     [{"role": "user", "content": payload}],
-                    num_predict=250,
+                    num_predict=150,
                     structured=False,
+                    timeout=30,
                 ).strip()
                 if (
                     not answer
@@ -380,16 +418,19 @@ def ask_fleet(question, language=None) -> str:
                 _get_logger().exception(
                     "Fleet chat LLM failed; using facts-only template"
                 )
-                answer = _fallback_answer(question, facts, resolved_language)
+                answer = _summary_answer(facts, resolved_language)
 
+        if not answer:
+            answer = _summary_answer(facts, resolved_language)
         _cache[cache_key] = answer
         return answer
     finally:
         _get_logger().info(
-            "question=%r language=%s latency_seconds=%.4f guard_triggered=%s "
+            "question=%r language=%s path=%s latency_seconds=%.4f guard_triggered=%s "
             "llm_called=%s cache_hit=False",
             question,
             resolved_language,
+            path,
             time.perf_counter() - started,
             guard_triggered,
             llm_called,

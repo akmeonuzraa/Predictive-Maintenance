@@ -310,9 +310,10 @@ def _check_ollama(host, model):
     _ollama_checked = True
 
 
-def call_llm(system, messages, num_predict=700, structured=True, response_schema=None):
+def call_llm(system, messages, num_predict=700, structured=True, response_schema=None, timeout=None):
     global _llm_call_count, _last_call_metrics
     provider, endpoint, model = _settings()
+    request_timeout = OLLAMA_TIMEOUT if timeout is None else timeout
     started = time.perf_counter()
     prompt_eval_count = None
 
@@ -369,7 +370,7 @@ def call_llm(system, messages, num_predict=700, structured=True, response_schema
             response = requests.post(
                 f"{endpoint}/api/chat",
                 json=request_body,
-                timeout=OLLAMA_TIMEOUT,
+                timeout=request_timeout,
             )
             if structured and response.status_code >= 400:
                 body = response.text.lower()
@@ -378,7 +379,7 @@ def call_llm(system, messages, num_predict=700, structured=True, response_schema
                     response = requests.post(
                         f"{endpoint}/api/chat",
                         json=request_body,
-                        timeout=OLLAMA_TIMEOUT,
+                        timeout=request_timeout,
                     )
             response.raise_for_status()
         except requests.RequestException as exc:
@@ -403,6 +404,8 @@ def call_llm(system, messages, num_predict=700, structured=True, response_schema
                     "schema": response_schema or RESPONSE_SCHEMA,
                 }
             }
+        if timeout is not None:
+            request["timeout"] = timeout
         response = client.messages.create(**request)
         text = "".join(
             block.text for block in response.content if getattr(block, "text", None)
