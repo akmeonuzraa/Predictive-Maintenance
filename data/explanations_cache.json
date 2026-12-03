@@ -1,0 +1,146 @@
+{
+  "TRK-5395|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-5395|en": {
+    "severity": "critical",
+    "probable_cause": "Surcharge or higher mechanical demand than normal conditions.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components and monitor for any overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-5395|ar": {
+    "severity": "critical",
+    "probable_cause": "surcharge ou demande mécanique supérieure aux conditions normales",
+    "recommended_action": "أقلل فوراً من الحمل، وتحقق من الأجزاء المتحركة، وتحكم في عدم وجود ارتفاع في درجة الحرارة",
+    "urgency": "مهم - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-4418|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4418|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4418|ar": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": " Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "クリティカル - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  }
+}
