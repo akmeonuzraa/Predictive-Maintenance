@@ -1,23 +1,34 @@
 import json
 import logging
 import re
+import sys
 import time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import pandas as pd
 
-if __package__:
-    from .explain_llm import call_llm, load_predictions, load_threshold
-else:
-    from explain_llm import call_llm, load_predictions, load_threshold
-
-
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if __package__:
+    from .explain_llm import call_llm, load_predictions
+else:
+    from explain_llm import call_llm, load_predictions
+
+from backend import (
+    LEVELS,
+    alert_threshold,
+    classify_risks,
+    level,
+    level_label,
+)
+
+
 LOG_PATH = ROOT / "logs" / "fleet_chat.log"
-CRITICAL_RISK = 0.70
-HIGH_RISK = 0.40
-ALERT_THRESHOLD = load_threshold()
+CRITICAL_RISK_FRACTION = LEVELS["critical"]["top_fraction"]
+HIGH_RISK = LEVELS["high"]["minimum_risk"]
+ALERT_THRESHOLD = alert_threshold()
 NUMBER_PATTERN = re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)?%?")
 TRUCK_PATTERN = re.compile(r"\bTRK-(\d+)\b", re.IGNORECASE)
 _cache = {}
@@ -64,13 +75,6 @@ FALLBACKS = {
     },
 }
 
-LEVELS = {
-    "en": {"critical": "critical", "high": "high", "medium": "medium", "low": "low"},
-    "fr": {"critical": "critique", "high": "élevé", "medium": "moyen", "low": "faible"},
-    "ar": {"critical": "حرج", "high": "مرتفع", "medium": "متوسط", "low": "منخفض"},
-}
-
-
 def _get_logger():
     global _logger
     if _logger is None:
@@ -99,14 +103,8 @@ def _detect_language(question):
     return "en"
 
 
-def _risk_level(risk):
-    if risk >= CRITICAL_RISK:
-        return "critical"
-    if risk >= HIGH_RISK:
-        return "high"
-    if risk >= load_threshold():
-        return "medium"
-    return "low"
+def _risk_level(risk, rank=None, fleet_size=None):
+    return level(risk, rank, fleet_size)
 
 
 def _drivers(row):
@@ -123,6 +121,7 @@ def build_facts(question):
     predictions = load_predictions()
     threshold = ALERT_THRESHOLD
     risk = predictions["risk"]
+    risk_levels = classify_risks(risk)
     fleet_size = len(predictions)
     sorted_fleet = predictions.sort_values(
         ["risk"], ascending=False, kind="stable"
@@ -141,16 +140,21 @@ def build_facts(question):
     most_frequent = (
         {"name": str(driver_counts.iloc[0]["driver"]), "count": int(driver_counts.iloc[0]["count"])}
         if not driver_counts.empty
-        else {"name": None, "count": 0}
+        else {"name": "—", "count": 0}
     )
 
     facts = {
         "fleet_size": fleet_size,
-        "critical_risk_threshold_pct": CRITICAL_RISK * 100,
+        "critical_risk_top_fraction_pct": CRITICAL_RISK_FRACTION * 100,
         "high_risk_threshold_pct": HIGH_RISK * 100,
         "model_alert_threshold_pct": round(threshold * 100, 4),
-        "n_critical": int((risk >= CRITICAL_RISK).sum()),
-        "n_high": int(((risk >= HIGH_RISK) & (risk < CRITICAL_RISK)).sum()),
+        "n_critical": int((risk_levels == "critical").sum()),
+        "n_high": int((risk_levels == "high").sum()),
+        "n_medium": int((risk_levels == "medium").sum()),
+        "n_low": int((risk_levels == "low").sum()),
+        "level_counts": {
+            name: int((risk_levels == name).sum()) for name in LEVELS
+        },
         "n_model_alerts": int((risk >= threshold).sum()),
         "mean_risk_pct": round(float(risk.mean() * 100), 3),
         "riskiest_trucks": [
@@ -175,15 +179,15 @@ def build_facts(question):
         if matches.any():
             canonical_id = str(predictions.index[matches.to_numpy()][0])
             row = predictions.loc[canonical_id]
-            rank = int(risk.rank(method="min", ascending=False).loc[canonical_id])
-            raw_level = _risk_level(float(row["risk"]))
+            rank = int(risk.rank(method="first", ascending=False).loc[canonical_id])
+            raw_level = _risk_level(float(row["risk"]), rank, fleet_size)
             facts["truck_lookup"] = {
                 "requested_id": requested.group(0),
                 "exists": True,
                 "vehicle_id": canonical_id,
                 "risk_pct": round(float(row["risk"] * 100), 3),
                 "rank": rank,
-                "level": LEVELS["en"][raw_level],
+                "level": level_label(raw_level, "en"),
                 "drivers": _drivers(row),
             }
         else:
@@ -215,7 +219,7 @@ def _allowed_numbers(facts):
         for match in NUMBER_PATTERN.findall(encoded)
         if (value := _number_value(match)) is not None
     }
-    for key in ("critical_risk_threshold_pct", "high_risk_threshold_pct",
+    for key in ("critical_risk_top_fraction_pct", "high_risk_threshold_pct",
                 "model_alert_threshold_pct", "mean_risk_pct"):
         value = _number_value(str(facts[key]))
         if value is not None:
@@ -304,7 +308,14 @@ def _fallback_answer(question, facts, language):
             truck=lookup["vehicle_id"],
             rank=lookup["rank"],
             risk=lookup["risk_pct"],
-            level=LEVELS[language][_risk_level(lookup["risk_pct"] / 100)],
+            level=level_label(
+                _risk_level(
+                    lookup["risk_pct"] / 100,
+                    lookup["rank"],
+                    facts["fleet_size"],
+                ),
+                language,
+            ),
             drivers=driver_text,
         )
     if any(term in lowered for term in ("critical", "critique", "حرجة", "حرج")):

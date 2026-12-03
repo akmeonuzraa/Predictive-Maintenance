@@ -1,0 +1,12 @@
+{
+  "name": "fleet-risk-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "pip install -r requirements.txt",
+    "start": "streamlit run app.py --server.port=${PORT:-3000} --server.address=0.0.0.0 --server.headless=true"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

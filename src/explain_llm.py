@@ -3,6 +3,8 @@ import logging
 import os
 import re
 import time
+import unicodedata
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -16,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PREDICTIONS_PATH = ROOT / "data" / "predictions.csv"
 THRESHOLD_PATH = ROOT / "models" / "threshold.json"
 LOG_PATH = ROOT / "logs" / "explain.log"
+CACHE_PATH = ROOT / "data" / "explanations_cache.json"
 SEVERITIES = {"low", "medium", "high", "critical"}
 MIN_SCORE = 0.147
 NUM_CTX = 8192
@@ -49,6 +52,44 @@ RESPONSE_SCHEMA = {
     "required": sorted(RESPONSE_KEYS),
     "additionalProperties": False,
 }
+TRANSLATION_FIELDS = ("probable_cause", "recommended_action", "urgency")
+TRANSLATION_SCHEMA = {
+    "type": "object",
+    "properties": {field: {"type": "string"} for field in TRANSLATION_FIELDS},
+    "required": list(TRANSLATION_FIELDS),
+    "additionalProperties": False,
+}
+FEATURE_NAMES = (
+    "tool_wear",
+    "torque",
+    "rpm",
+    "power",
+    "temp_diff",
+    "air_temp",
+    "process_temp",
+    "type",
+)
+ALLOWED_ARABIC_LATIN_WORDS = {
+    *(feature.casefold() for feature in FEATURE_NAMES),
+    "shap",
+    "min",
+    "mins",
+    "minnm",
+    "nm",
+    "hour",
+    "hours",
+    "hr",
+    "hrs",
+    "sec",
+    "secs",
+    "second",
+    "seconds",
+    "kelvin",
+    "watt",
+    "watts",
+    "rpm",
+}
+LATIN_WORD_PATTERN = re.compile(r"(?<![A-Za-z])([A-Za-z]+(?:_[A-Za-z]+)*)(?![A-Za-z])")
 
 
 class ExplanationError(ValueError):
@@ -269,7 +310,7 @@ def _check_ollama(host, model):
     _ollama_checked = True
 
 
-def call_llm(system, messages, num_predict=700, structured=True):
+def call_llm(system, messages, num_predict=700, structured=True, response_schema=None):
     global _llm_call_count, _last_call_metrics
     provider, endpoint, model = _settings()
     started = time.perf_counter()
@@ -323,7 +364,7 @@ def call_llm(system, messages, num_predict=700, structured=True):
             "keep_alive": "30m",
         }
         if structured:
-            request_body["format"] = RESPONSE_SCHEMA
+            request_body["format"] = response_schema or RESPONSE_SCHEMA
         try:
             response = requests.post(
                 f"{endpoint}/api/chat",
@@ -357,7 +398,10 @@ def call_llm(system, messages, num_predict=700, structured=True):
         }
         if structured:
             request["output_config"] = {
-                "format": {"type": "json_schema", "schema": RESPONSE_SCHEMA}
+                "format": {
+                    "type": "json_schema",
+                    "schema": response_schema or RESPONSE_SCHEMA,
+                }
             }
         response = client.messages.create(**request)
         text = "".join(
@@ -384,6 +428,132 @@ def call_llm(system, messages, num_predict=700, structured=True):
         f"({'first call; includes model load if cold' if is_first_call else 'subsequent call'})"
     )
     return text
+
+
+def _cached_explanation(truck_id, language):
+    if not CACHE_PATH.exists():
+        return None
+    with CACHE_PATH.open("r", encoding="utf-8") as handle:
+        cache = json.load(handle)
+    return cache.get(f"{truck_id}|{language}")
+
+
+def _is_mostly_arabic(text):
+    letters = [character for character in text if character.isalpha()]
+    if not letters:
+        return False
+    arabic_letters = sum(
+        unicodedata.name(character, "").startswith("ARABIC")
+        for character in letters
+    )
+    return arabic_letters / len(letters) >= 0.6
+
+
+def _literal_tokens(text):
+    identifiers = re.findall(r"TRK-\d+", text, flags=re.IGNORECASE)
+    numbers = re.findall(r"(?<![\w])\d+(?:[.,]\d+)?%?(?![\w])", text)
+    features = [
+        feature
+        for feature in FEATURE_NAMES
+        if re.search(rf"(?<!\w){re.escape(feature)}(?!\w)", text)
+    ]
+    return (
+        Counter(identifiers),
+        Counter(numbers),
+        Counter(features),
+    )
+
+
+def _valid_translation(original, translated):
+    if not isinstance(original, str) or not isinstance(translated, str):
+        return False
+    return _is_mostly_arabic(translated) and (
+        _literal_tokens(original) == _literal_tokens(translated)
+    ) and not _has_disallowed_latin_word(translated)
+
+
+def _has_disallowed_latin_word(text):
+    return any(
+        len(re.sub(r"[^A-Za-z]", "", word)) >= 4
+        and word.casefold() not in ALLOWED_ARABIC_LATIN_WORDS
+        for word in LATIN_WORD_PATTERN.findall(text)
+    )
+
+
+def translation_fails_arabic_validation(french_result, arabic_result):
+    if not isinstance(french_result, dict) or not isinstance(arabic_result, dict):
+        return True
+    return any(
+        not isinstance(arabic_result.get(field), str)
+        or not _valid_translation(french_result.get(field, ""), arabic_result[field])
+        for field in TRANSLATION_FIELDS
+    )
+
+
+def arabic_has_disallowed_latin_words(arabic_result):
+    return not isinstance(arabic_result, dict) or any(
+        not isinstance(arabic_result.get(field), str)
+        or _has_disallowed_latin_word(arabic_result[field])
+        for field in TRANSLATION_FIELDS
+    )
+
+
+def _translate_arabic(french_result):
+    system = (
+        "Translate the JSON string values into Modern Standard Arabic. Keep feature "
+        "names (tool_wear, torque, rpm, power, temp_diff, air_temp, process_temp), "
+        "truck ids, numbers and units unchanged. Do not add or remove information."
+    )
+    source = {field: french_result[field] for field in TRANSLATION_FIELDS}
+    messages = [{"role": "user", "content": json.dumps(source, ensure_ascii=False)}]
+    translated = None
+
+    for attempt in range(2):
+        request_messages = list(messages)
+        if attempt:
+            request_messages.append(
+                {"role": "user", "content": "Return valid JSON only."}
+            )
+        try:
+            parsed = json.loads(
+                call_llm(
+                    system,
+                    request_messages,
+                    num_predict=500,
+                    structured=True,
+                    response_schema=TRANSLATION_SCHEMA,
+                )
+            )
+            if not isinstance(parsed, dict) or set(parsed) != set(TRANSLATION_FIELDS):
+                raise ExplanationError(
+                    "Arabic translation must contain exactly the three requested fields"
+                )
+            if not all(isinstance(parsed[field], str) for field in TRANSLATION_FIELDS):
+                raise ExplanationError("Arabic translation fields must be strings")
+            translated = parsed
+            if all(
+                _valid_translation(source[field], translated[field])
+                for field in TRANSLATION_FIELDS
+            ):
+                break
+        except (json.JSONDecodeError, ExplanationError):
+            translated = None
+
+    result = dict(french_result)
+    fallback = False
+    for field in TRANSLATION_FIELDS:
+        value = translated.get(field) if translated is not None else None
+        if value is None or not _valid_translation(source[field], value):
+            result[field] = source[field]
+            fallback = True
+        else:
+            result[field] = value
+    result["severity_label"] = _severity_label(result["severity"], "ar")
+    if fallback:
+        result["_ar_fallback"] = True
+    else:
+        result.pop("_ar_fallback", None)
+    return result
 
 
 def explain(truck_id, language="fr"):
@@ -415,6 +585,21 @@ def explain(truck_id, language="fr"):
         if not docs or float(docs[0]["score"]) < MIN_SCORE:
             guardrail = "insufficient_info"
             result = _insufficient_info_response(language, docs)
+            valid = True
+            return result
+
+        if language == "ar":
+            french_result = _cached_explanation(truck_id, "fr")
+            if french_result is None:
+                french_result = explain(truck_id, "fr")
+            french_guardrail = french_result.get("_guardrail")
+            if french_guardrail == "below_threshold":
+                result = _below_threshold_response("ar")
+            elif french_guardrail == "insufficient_info":
+                result = _insufficient_info_response("ar", docs)
+            else:
+                llm_called = True
+                result = _translate_arabic(french_result)
             valid = True
             return result
 

@@ -4,6 +4,7 @@ import pandas as pd
 
 import fleet_chat
 from fleet_chat import _detect_language, _matches_language, ask_fleet, build_facts
+from backend import classify_risks
 from explain_llm import load_predictions
 
 
@@ -24,7 +25,7 @@ def main() -> None:
     assert _detect_language(QUESTIONS[2]) == "fr"
     assert _detect_language(QUESTIONS[5]) == "ar"
     highest_risk_id = str(predictions["risk"].idxmax())
-    critical_count = int((predictions["risk"] >= fleet_chat.CRITICAL_RISK).sum())
+    critical_count = int((classify_risks(predictions["risk"]) == "critical").sum())
 
     for question in QUESTIONS:
         started = time.perf_counter()
@@ -44,7 +45,7 @@ def main() -> None:
     truck = facts["truck_lookup"]
     actual = predictions.loc[truck["vehicle_id"]]
     assert truck["risk_pct"] == round(float(actual["risk"] * 100), 3)
-    assert truck["rank"] == int(predictions["risk"].rank(ascending=False).loc[truck["vehicle_id"]])
+    assert truck["rank"] == int(predictions["risk"].rank(method="first", ascending=False).loc[truck["vehicle_id"]])
     assert truck["drivers"][0]["name"] == actual["driver_1"]
     details_answer = ask_fleet(QUESTIONS[4])
     assert "TRK-5395" in details_answer

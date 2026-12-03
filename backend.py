@@ -1,5 +1,8 @@
+import json
+import math
 import os
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -10,10 +13,87 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 DATA_PATH = ROOT / "data" / "predictions.csv"
 CACHE_PATH = ROOT / "data" / "explanations_cache.json"
+THRESHOLD_PATH = ROOT / "models" / "threshold.json"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 load_dotenv(ROOT / ".env", override=False)
+
+LEVELS = {
+    "critical": {
+        "top_fraction": 0.01,
+        "color": "c",
+        "labels": {"fr": "Critique", "en": "Critical", "ar": "حرج"},
+    },
+    "high": {
+        "minimum_risk": 0.50,
+        "color": "h",
+        "labels": {"fr": "Élevé", "en": "High", "ar": "مرتفع"},
+    },
+    "medium": {
+        "minimum_risk": "alert_threshold",
+        "color": "h",
+        "labels": {"fr": "Moyen", "en": "Medium", "ar": "متوسط"},
+    },
+    "low": {
+        "minimum_risk": 0.0,
+        "color": "l",
+        "labels": {"fr": "Faible", "en": "Low", "ar": "منخفض"},
+    },
+}
+
+
+@lru_cache(maxsize=1)
+def alert_threshold():
+    with THRESHOLD_PATH.open("r", encoding="utf-8") as handle:
+        return float(json.load(handle)["threshold"])
+
+
+@lru_cache(maxsize=1)
+def critical_risk_cutoff():
+    risks = pd.to_numeric(pd.read_csv(DATA_PATH)["risk"], errors="raise")
+    if risks.empty:
+        raise ValueError("Cannot determine critical risk cutoff for an empty fleet")
+    top_count = max(1, math.ceil(len(risks) * LEVELS["critical"]["top_fraction"]))
+    return float(risks.nlargest(top_count).min())
+
+
+def level(risk, rank=None, fleet_size=None):
+    value = float(risk)
+    if not math.isfinite(value):
+        return "low"
+    if rank is not None and fleet_size is not None:
+        top_count = max(1, math.ceil(fleet_size * LEVELS["critical"]["top_fraction"]))
+        if rank <= top_count:
+            return "critical"
+    elif value >= critical_risk_cutoff():
+        return "critical"
+    if value >= LEVELS["high"]["minimum_risk"]:
+        return "high"
+    if value >= alert_threshold():
+        return "medium"
+    return "low"
+
+
+def classify_risks(risks):
+    values = pd.Series(risks)
+    ranks = values.rank(method="first", ascending=False)
+    fleet_size = len(values)
+    return pd.Series(
+        [
+            level(value, rank, fleet_size)
+            for value, rank in zip(values, ranks)
+        ],
+        index=values.index,
+    )
+
+
+def level_label(risk_level, language):
+    return LEVELS[risk_level]["labels"][language]
+
+
+def level_color(risk_level):
+    return LEVELS[risk_level]["color"]
 
 
 def load_predictions():
@@ -40,6 +120,20 @@ def _localized_severity_label(code, language):
         "ar": {"low": "منخفضة", "medium": "متوسطة", "high": "مرتفعة", "critical": "حرجة"},
     }
     return labels.get(language, {}).get(code)
+
+
+def has_cached_explanation(vehicle_id, language):
+    if not CACHE_PATH.exists():
+        return False
+    with CACHE_PATH.open("r", encoding="utf-8") as handle:
+        return f"{vehicle_id}|{language}" in json.load(handle)
+
+
+def explanation_unavailable_reason(vehicle_id, language):
+    provider = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
+    if provider == "none" and not has_cached_explanation(vehicle_id, language):
+        return "not_precomputed"
+    return None
 
 
 def _normalize_explanation(result, language):

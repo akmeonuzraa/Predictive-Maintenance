@@ -12,13 +12,43 @@ import pandas as pd
 import streamlit as st
 
 try:
-    from backend import load_predictions, explain, ask_fleet
+    from backend import (
+        LEVELS,
+        ask_fleet,
+        explain,
+        explanation_unavailable_reason,
+        level,
+        level_color,
+        level_label,
+        load_predictions,
+    )
     DEMO = False
 except ModuleNotFoundError as exc:
     if exc.name != "backend":
         raise
     import numpy as np
     DEMO = True
+    LEVELS = {
+        "critical": {"color": "c", "labels": {"fr": "Critique", "en": "Critical", "ar": "حرج"}},
+        "high": {"color": "h", "labels": {"fr": "Élevé", "en": "High", "ar": "مرتفع"}},
+        "medium": {"color": "h", "labels": {"fr": "Moyen", "en": "Medium", "ar": "متوسط"}},
+        "low": {"color": "l", "labels": {"fr": "Faible", "en": "Low", "ar": "منخفض"}},
+    }
+
+    def level(risk, rank=None, fleet_size=None):
+        if rank is not None and fleet_size is not None and rank <= max(1, int(np.ceil(fleet_size * 0.01))):
+            return "critical"
+        return "high" if risk >= 0.5 else "medium" if risk >= 0.25 else "low"
+
+    def level_color(risk_level):
+        return LEVELS[risk_level]["color"]
+
+    def level_label(risk_level, language):
+        return LEVELS[risk_level]["labels"][language]
+
+    def explanation_unavailable_reason(vehicle_id, language):
+        return None
+
     _S = ["Couple moteur", "Usure composant", "Température moteur", "Régime", "Écart thermique"]
 
     def load_predictions():
@@ -50,42 +80,45 @@ if DEMO:
 
 T = {
     "fr": {"title": "COCKPIT MAINTENANCE FLOTTE", "sub": "Prédire. Expliquer. Agir.",
-           "kpi_fleet": "CAMIONS SURVEILLÉS", "kpi_crit": "ALERTES CRITIQUES", "kpi_avg": "RISQUE MOYEN",
+           "kpi_fleet": "CAMIONS SURVEILLÉS", "kpi_crit": "RISQUE CRITIQUE", "kpi_avg": "RISQUE MOYEN",
            "fleet": "FLOTTE · TRIÉE PAR RISQUE", "pick": "Camion", "detail": "ANALYSE DU CAMION",
-           "risk": "Risque de panne", "vs": "vs flotte", "drivers": "FACTEURS DE RISQUE (SHAP)",
+           "risk": "Score de risque", "vs": "vs flotte", "drivers": "FACTEURS DE RISQUE (SHAP)",
            "severity": "Gravité", "cause": "Cause probable", "action": "Action recommandée", "urgency": "Urgence",
            "dl": "⬇ Télécharger le bon de travail (PDF)", "chat": "ASSISTANT FLOTTE",
            "ph": "Quel camion inspecter en premier ?", "q1": "Quel camion inspecter en premier ?",
            "q2": "Combien d'alertes critiques ?", "empty": "Aucune donnée de flotte disponible.",
-           "noexp": "Explication indisponible pour ce camion.", "err": "Réponse indisponible, réessaie.",
+           "noexp": "Explication indisponible pour ce camion.",
+           "not_precomputed": "Explication non pré-calculée pour ce camion.", "err": "Réponse indisponible, réessaie.",
            "level": "Niveau", "lv": {"c": "CRITIQUE", "h": "ÉLEVÉ", "l": "NORMAL"}, "wo": "BON DE TRAVAIL",
            "notes": "Remarques du mécanicien", "notes_ph": "Pièces à commander, observations, précautions...",
            "chk": ["Intervention effectuée", "Pièces remplacées", "Camion remis en service"],
            "s1": "Mécanicien", "s2": "Responsable flotte", "gen": "Généré le", "top": "Top 50 affichés",
            "nopdf": "PDF indisponible. Installe : python -m pip install reportlab arabic-reshaper python-bidi"},
     "en": {"title": "FLEET MAINTENANCE COCKPIT", "sub": "Predict. Explain. Act.",
-           "kpi_fleet": "TRUCKS MONITORED", "kpi_crit": "CRITICAL ALERTS", "kpi_avg": "AVERAGE RISK",
+           "kpi_fleet": "TRUCKS MONITORED", "kpi_crit": "CRITICAL-RISK TRUCKS", "kpi_avg": "AVERAGE RISK",
            "fleet": "FLEET · SORTED BY RISK", "pick": "Truck", "detail": "TRUCK ANALYSIS",
-           "risk": "Failure risk", "vs": "vs fleet", "drivers": "RISK DRIVERS (SHAP)",
+           "risk": "Risk score", "vs": "vs fleet", "drivers": "RISK DRIVERS (SHAP)",
            "severity": "Severity", "cause": "Probable cause", "action": "Recommended action", "urgency": "Urgency",
            "dl": "⬇ Download work order (PDF)", "chat": "FLEET ASSISTANT",
            "ph": "Which truck should I inspect first?", "q1": "Which truck should I inspect first?",
            "q2": "How many critical alerts?", "empty": "No fleet data available.",
-           "noexp": "No explanation available for this truck.", "err": "Answer unavailable, please retry.",
+           "noexp": "No explanation available for this truck.",
+           "not_precomputed": "Explanation not precomputed for this truck.", "err": "Answer unavailable, please retry.",
            "level": "Level", "lv": {"c": "CRITICAL", "h": "HIGH", "l": "NORMAL"}, "wo": "WORK ORDER",
            "notes": "Mechanic's remarks", "notes_ph": "Parts to order, observations, precautions...",
            "chk": ["Work completed", "Parts replaced", "Truck back in service"],
            "s1": "Mechanic", "s2": "Fleet manager", "gen": "Generated on", "top": "Top 50 shown",
            "nopdf": "PDF unavailable. Install: python -m pip install reportlab arabic-reshaper python-bidi"},
-    "ar": {"title": "لوحة صيانة الأسطول", "sub": "توقّع. فسّر. تصرّف.",
-           "kpi_fleet": "الشاحنات المراقبة", "kpi_crit": "تنبيهات حرجة", "kpi_avg": "متوسط الخطر",
+    "ar": {    "title": "لوحة صيانة الأسطول", "sub": "توقّع. فسّر. تصرّف.",
+    "kpi_fleet": "الشاحنات المراقبة", "kpi_crit": "شاحنات ذات مخاطر حرجة", "kpi_avg": "متوسط الخطر",
            "fleet": "الأسطول · مرتّب حسب الخطر", "pick": "الشاحنة", "detail": "تحليل الشاحنة",
-           "risk": "خطر العطل", "vs": "مقارنة بالأسطول", "drivers": "عوامل الخطر (SHAP)",
+           "risk": "درجة المخاطر", "vs": "مقارنة بالأسطول", "drivers": "عوامل الخطر · SHAP",
            "severity": "الخطورة", "cause": "السبب المحتمل", "action": "الإجراء الموصى به", "urgency": "الاستعجال",
            "dl": "⬇ تنزيل أمر العمل (PDF)", "chat": "مساعد الأسطول",
            "ph": "أي شاحنة يجب فحصها أولاً؟", "q1": "أي شاحنة يجب فحصها أولاً؟",
            "q2": "كم عدد التنبيهات الحرجة؟", "empty": "لا توجد بيانات للأسطول.",
-           "noexp": "لا يوجد شرح لهذه الشاحنة.", "err": "الجواب غير متاح، حاول مجدداً.",
+           "noexp": "لا يوجد شرح لهذه الشاحنة.",
+           "not_precomputed": "لم يتم إعداد شرح مسبق لهذه الشاحنة.", "err": "الجواب غير متاح، حاول مجدداً.",
            "level": "المستوى", "lv": {"c": "حرج", "h": "مرتفع", "l": "عادي"}, "wo": "أمر عمل",
            "notes": "ملاحظات الميكانيكي", "notes_ph": "قطع الغيار، ملاحظات، احتياطات...",
            "chk": ["تم تنفيذ العمل", "تم استبدال القطع", "عادت الشاحنة للخدمة"],
@@ -95,8 +128,24 @@ T = {
 PDF_COL = {"c": "#e0143c", "h": "#d98c00", "l": "#0a9f6e"}
 
 
-def level(r):
-    return "c" if r >= 0.7 else "h" if r >= 0.4 else "l"
+def display_text(value):
+    if value is None or pd.isna(value):
+        return "—"
+    text = str(value).strip()
+    if not text or text.lower() in {"none", "nan"}:
+        return "—"
+    return re.sub(r"\b(?:none|nan)\b", "—", text, flags=re.IGNORECASE)
+
+
+def format_risk(value):
+    if value is None or pd.isna(value):
+        return "—"
+    risk = float(value)
+    if not pd.notna(risk):
+        return "—"
+    if risk >= 0.999:
+        return "> 99.9%"
+    return f"{risk:.1%}"
 
 
 # ---------- header controls ----------
@@ -220,24 +269,36 @@ df["risk"] = pd.to_numeric(df["risk"], errors="coerce").fillna(0)
 if df["risk"].max() > 1.5:
     df["risk"] = df["risk"] / 100
 df = df.sort_values("risk", ascending=False).reset_index(drop=True)
-df["lv"] = df["risk"].map(level)
-n_crit, avg = int((df["lv"] == "c").sum()), float(df["risk"].mean())
+risk_ranks = df["risk"].rank(method="first", ascending=False)
+df["lv"] = [
+    level(risk, rank, len(df))
+    for risk, rank in zip(df["risk"], risk_ranks)
+]
+level_counts = df["lv"].value_counts().reindex(LEVELS, fill_value=0)
+n_crit, n_high, avg = int(level_counts["critical"]), int(level_counts["high"]), float(df["risk"].mean())
 
 # ---------- KPIs ----------
-for col, num, lab, c in zip(st.columns(3), (len(df), n_crit, f"{avg:.0%}"), (t["kpi_fleet"], t["kpi_crit"], t["kpi_avg"]),
+for col, num, lab, c in zip(st.columns(3), (len(df), n_crit, format_risk(avg)), (t["kpi_fleet"], t["kpi_crit"], t["kpi_avg"]),
                             (P["a"], P["c"], P["b"])):
     col.markdown(f'<div class="glass kpi" style="--c:{c}"><b>{num}</b><span>{lab}</span></div>', unsafe_allow_html=True)
+st.caption(" · ".join(
+    f"{level_label(name, lang)}: {int(level_counts[name])}"
+    for name in ("critical", "high", "medium", "low")
+))
 
 # ---------- fleet table (HTML: full control over colors and RTL) ----------
 st.markdown(f'<div class="sec">{t["fleet"]}</div>', unsafe_allow_html=True)
 rows = ""
 for r in df.head(50).itertuples():
-    c = COL[r.lv]
-    drv = " · ".join(str(x) for x in (r.driver_1, r.driver_2, r.driver_3) if str(x))
+    c = COL[level_color(r.lv)]
+    drv = " · ".join(
+        text for text in (display_text(r.driver_1), display_text(r.driver_2), display_text(r.driver_3))
+        if text != "—"
+    )
     drv = html.escape(drv)
-    vehicle_id = html.escape(str(r.vehicle_id))
+    vehicle_id = html.escape(display_text(r.vehicle_id))
     rows += (f'<tr><td><b>{vehicle_id}</b></td><td><div class="bar"><i style="width:{r.risk*100:.0f}%;background:{c}"></i></div></td>'
-             f'<td>{r.risk:.0%}</td><td><span class="badge" style="--c:{c}">{t["lv"][r.lv]}</span></td><td>{drv}</td></tr>')
+             f'<td>{format_risk(r.risk)}</td><td><span class="badge" style="--c:{c}">{level_label(r.lv, lang)}</span></td><td>{drv}</td></tr>')
 st.markdown(f'<div class="tbl" dir="{"rtl" if ar else "ltr"}"><table><tr><th>ID</th><th>{t["risk"]}</th><th>%</th>'
             f'<th>{t["level"]}</th><th>SHAP</th></tr>{rows}</table></div>', unsafe_allow_html=True)
 if len(df) > 50:
@@ -248,19 +309,20 @@ st.markdown(f'<div class="sec">{t["detail"]}</div>', unsafe_allow_html=True)
 vid = st.selectbox(t["pick"], df.vehicle_id.tolist(), index=0)
 row = df[df.vehicle_id == vid].iloc[0]
 lv = row["lv"]
+lv_color = level_color(lv)
 c1, c2, c3 = st.columns([1, 1.3, 1.5])
 
 with c1:
-    st.markdown(f'<div class="glass"><div class="ring" style="--c:{COL[lv]};--p:{row.risk*100:.0f}"><div>{row.risk:.0%}</div></div></div>',
+    st.markdown(f'<div class="glass"><div class="ring" style="--c:{COL[lv_color]};--p:{row.risk*100:.0f}"><div>{format_risk(row.risk)}</div></div></div>',
                 unsafe_allow_html=True)
-    st.metric(t["risk"], f"{row.risk:.0%}", delta=f"{(row.risk-avg)*100:+.0f} pts {t['vs']}", delta_color="inverse")
+    st.metric(t["risk"], format_risk(row.risk), delta=f"{(row.risk-avg)*100:+.0f} pts {t['vs']}", delta_color="inverse")
 
 with c2:
     st.markdown(f'<div class="lbl">{t["drivers"]}</div>', unsafe_allow_html=True)
     items = []
     for i, k in enumerate(("driver_1", "driver_2", "driver_3")):
-        s = str(row[k]).strip()
-        if s:
+        s = display_text(row[k])
+        if s != "—":
             m = re.findall(r"[-+]?\d*\.?\d+", s)
             items.append((re.sub(r"\s*\(?[-+]?\d*\.?\d+\)?\s*$", "", s) or s, abs(float(m[-1])) if m else 3 - i))
     if items:
@@ -281,13 +343,19 @@ with c3:
     except Exception:
         ex = None
     if not ex:
-        st.markdown(f'<div class="glass">{t["noexp"]}</div>', unsafe_allow_html=True)
+        missing_reason = explanation_unavailable_reason(vid, lang)
+        message = t["not_precomputed"] if missing_reason == "not_precomputed" else t["noexp"]
+        st.markdown(f'<div class="glass">{message}</div>', unsafe_allow_html=True)
         ex = {}
-    sev = html.escape(str(ex.get("severity", "—")))
-    urg = html.escape(str(ex.get("urgency", "—")))
-    cause = html.escape(str(ex.get("probable_cause", "—")))
-    act = html.escape(str(ex.get("recommended_action", "—")))
-    st.markdown(f"""<div class="glass" style="--c:{COL[lv]}">
+    sev_text = display_text(ex.get("severity"))
+    urg_text = display_text(ex.get("urgency"))
+    cause_text = display_text(ex.get("probable_cause"))
+    act_text = display_text(ex.get("recommended_action"))
+    sev = html.escape(sev_text)
+    urg = html.escape(urg_text)
+    cause = html.escape(cause_text)
+    act = html.escape(act_text)
+    st.markdown(f"""<div class="glass" style="--c:{COL[lv_color]}">
       <span class="lbl">{t['severity']}</span> <span class="badge">{sev}</span>
       &nbsp; <span class="lbl">{t['urgency']}</span> <span class="badge" style="--c:{P['a']}">{urg}</span>
       <div class="lbl" style="margin-top:14px">{t['cause']}</div><div class="val">{cause}</div>
@@ -341,6 +409,11 @@ def make_pdf():
         c.setFillColor(HexColor(col))
         c.drawRightString(x1, y, sh(s)) if ar else c.drawString(x0, y, str(s))
 
+    def put_ltr(s, x, y, size=11, font=None, col="#14233b"):
+        c.setFont(font or f, size)
+        c.setFillColor(HexColor(col))
+        c.drawString(x, y, str(s))
+
     def para(s, y, size=11, font=None, col="#14233b", x0=M, x1=W - M):
         for ln in simpleSplit(str(s), font or f, size, x1 - x0):
             put(ln, y, size, font, col, x0, x1)
@@ -348,7 +421,11 @@ def make_pdf():
         return y
 
     def sec(title, y):
-        put(title.upper() if not ar else title, y, 9, fb, "#0086b8")
+        if ar and title == t["drivers"]:
+            put("عوامل الخطر", y, 9, fb, "#0086b8")
+            put_ltr("SHAP", M, y, 9, fb, "#0086b8")
+        else:
+            put(title.upper() if not ar else title, y, 9, fb, "#0086b8")
         c.setStrokeColor(HexColor("#cfe3ef"))
         c.line(M, y - 6, W - M, y - 6)
         return y - 24
@@ -359,24 +436,29 @@ def make_pdf():
     c.setFillColor(HexColor("#00e5ff"))
     c.rect(0, H - 123, W, 3, stroke=0, fill=1)
     put(t["wo"], H - 50, 12, fb, "#00e5ff")
-    put(vid, H - 86, 28, fb, "#ffffff")
-    put(dt.datetime.now().strftime("%Y-%m-%d  %H:%M"), H - 106, 9, f, "#7fa6c9")
+    timestamp = dt.datetime.now().strftime("%Y-%m-%d  %H:%M")
+    if ar:
+        put_ltr(vid, M, H - 86, 28, fb, "#ffffff")
+        put_ltr(timestamp, M, H - 106, 9, f, "#7fa6c9")
+    else:
+        put(vid, H - 86, 28, fb, "#ffffff")
+        put(timestamp, H - 106, 9, f, "#7fa6c9")
     px = M if ar else W - M - 130
-    c.setFillColor(HexColor(PDF_COL[lv]))
+    c.setFillColor(HexColor(PDF_COL[lv_color]))
     c.roundRect(px, H - 102, 130, 50, 12, stroke=0, fill=1)
     c.setFillColor(white)
     c.setFont(fb, 8)
-    c.drawCentredString(px + 65, H - 68, sh(t["lv"][lv]))
+    c.drawCentredString(px + 65, H - 68, sh(level_label(lv, lang)))
     c.setFont(fb, 22)
-    c.drawCentredString(px + 65, H - 92, f"{row.risk:.0%}")
+    c.drawCentredString(px + 65, H - 92, format_risk(row.risk))
 
     y = H - 160
     y = sec(t["severity"] + " / " + t["urgency"], y)
-    y = para(f"{sev}   |   {urg}", y, 15, fb, PDF_COL[lv]) - 8
+    y = para(f"{sev_text}   |   {urg_text}", y, 15, fb, PDF_COL[lv_color]) - 8
     y = sec(t["cause"], y)
-    y = para(cause, y, 12) - 8
+    y = para(cause_text, y, 12) - 8
     y = sec(t["action"], y)
-    y = para(act, y, 12, fb) - 8
+    y = para(act_text, y, 12, fb) - 8
     y = sec(t["drivers"], y)
     for it in items:
         y = para(f"•  {it[0]}", y, 11)
@@ -407,7 +489,12 @@ def make_pdf():
         put(lab, 92, 9, f, "#5b6f8a", a, b)
     c.setFillColor(HexColor("#00e5ff"))
     c.rect(0, 0, W, 6, stroke=0, fill=1)
-    put(f"{t['gen']} {dt.datetime.now():%Y-%m-%d %H:%M}  ·  {vid}", 40, 8, f, "#5b6f8a")
+    footer_timestamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    if ar:
+        put(t["gen"], 40, 8, f, "#5b6f8a")
+        put_ltr(f"{vid} · {footer_timestamp}", M, 40, 8, f, "#5b6f8a")
+    else:
+        put(f"{t['gen']} {footer_timestamp}  ·  {vid}", 40, 8, f, "#5b6f8a")
     c.save()
     return buf.getvalue()
 
@@ -437,7 +524,9 @@ question = st.chat_input(t["ph"]) or pending
 if question:
     st.session_state.msgs.append(("user", question))
     try:
-        ans = ask_fleet(question) or t["err"]
+        ans = display_text(ask_fleet(question))
+        if ans == "—":
+            ans = t["err"]
     except Exception:
         ans = t["err"]
     st.session_state.msgs.append(("assistant", ans))

@@ -49,9 +49,9 @@
   },
   "TRK-5395|ar": {
     "severity": "critical",
-    "probable_cause": "surcharge ou demande mécanique supérieure aux conditions normales",
-    "recommended_action": "أقلل فوراً من الحمل، وتحقق من الأجزاء المتحركة، وتحكم في عدم وجود ارتفاع في درجة الحرارة",
-    "urgency": "مهم - فوراً",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
     "sources": [
       "pwf_puissance_haute_02"
     ],
@@ -121,9 +121,9 @@
   },
   "TRK-4418|ar": {
     "severity": "critical",
-    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
-    "recommended_action": " Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
-    "urgency": "クリティカル - فوراً",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فورا، فحص الأجهزة الميكانيكية وضبط حرارة التشغيل.",
+    "urgency": "حرجة - فورًا",
     "sources": [
       "pwf_puissance_haute_02"
     ],
@@ -142,5 +142,2069 @@
         "score": 0.0992426888352739
       }
     ]
+  },
+  "TRK-1325|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1325|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the power system and plan for maintenance.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1325|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-5910|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-5910|en": {
+    "severity": "critical",
+    "probable_cause": "Surcharge or higher mechanical demand than normal conditions.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components and monitor for any overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-5910|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-3944|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-3944|en": {
+    "severity": "critical",
+    "probable_cause": "Surcharge or higher mechanical demand than normal conditions.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components and monitor for any overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-3944|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-4730|fr": {
+    "severity": "high",
+    "probable_cause": "الاستهلاك المتقدم للآلة مع معدل دوران منخفض",
+    "recommended_action": "فحص الآلة بشكل مرئي، تحقق من ظروف التشغيل وجدولة استبدالها.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Élevée",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4730|en": {
+    "severity": "critical",
+    "probable_cause": "High tool wear and low RPM indicate a combination of prolonged use or unfavorable operating conditions with a high mechanical load.",
+    "recommended_action": "Inspect the tool visually, check the operating conditions, and schedule its replacement.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4730|ar": {
+    "severity": "high",
+    "probable_cause": "الاستهلاك المتقدم للآلة مع معدل دوران منخفض",
+    "recommended_action": "فحص الآلة بشكل مرئي، تحقق من ظروف التشغيل وجدولة استبدالها.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "مرتفعة",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4644|fr": {
+    "severity": "critical",
+    "probable_cause": "الاستهلاك المتقدم للآلة مع معدل دوران منخفض",
+    "recommended_action": "فحص الآلة بشكل مرئي، تحقق من ظروف التشغيل وجدولة استبدالها.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4644|en": {
+    "severity": "critical",
+    "probable_cause": "High tool wear and low RPM indicate a combination of prolonged use or unfavorable operating conditions with a high mechanical load.",
+    "recommended_action": "Inspect the tool visually, check the operating conditions, and schedule its replacement.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4644|ar": {
+    "severity": "critical",
+    "probable_cause": "الاستهلاك المتقدم للآلة مع معدل دوران منخفض",
+    "recommended_action": "فحص الآلة بشكل مرئي، تحقق من ظروف التشغيل وجدولة استبدالها.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4384|fr": {
+    "severity": "high",
+    "probable_cause": "حالة التشغيل غير المواتية أو الحمل الزائد على المحرك في حالة تشغيله بسرعة منخفضة مع وجود عبء ثقيل.",
+    "recommended_action": "مراقبة سرعة المحرك، تقليل العبء، وفحص المكونات التي تتعرض للقوة.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "pwf_combinaison_rpm_couple_03"
+    ],
+    "severity_label": "Élevée",
+    "_retrieval": [
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.17568119175842206
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.14668922915207522
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.13863346793658243
+      }
+    ]
+  },
+  "TRK-4384|en": {
+    "severity": "high",
+    "probable_cause": "Charge excessive at low RPM or mechanical efficiency loss.",
+    "recommended_action": "Monitor engine RPM, reduce load and inspect components subjected to torque.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "pwf_combinaison_rpm_couple_03"
+    ],
+    "severity_label": "High",
+    "_retrieval": [
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.17568119175842206
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.14668922915207522
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.13863346793658243
+      }
+    ]
+  },
+  "TRK-4384|ar": {
+    "severity": "high",
+    "probable_cause": "حالة التشغيل غير المواتية أو الحمل الزائد على المحرك في حالة تشغيله بسرعة منخفضة مع وجود عبء ثقيل.",
+    "recommended_action": "مراقبة سرعة المحرك، تقليل العبء، وفحص المكونات التي تتعرض للقوة.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "pwf_combinaison_rpm_couple_03"
+    ],
+    "severity_label": "مرتفعة",
+    "_retrieval": [
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.17568119175842206
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.14668922915207522
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.13863346793658243
+      }
+    ]
+  },
+  "TRK-5616|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-5616|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power output due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components for any signs of damage, and monitor for any signs of overheating. Schedule an immediate inspection and maintenance if necessary.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-5616|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-881|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-881|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the power system and plan for maintenance.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-881|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4343|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4343|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power output due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components for any signs of damage, and monitor for any signs of overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4343|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1017|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1017|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power output due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the powertrain and mechanical components.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1017|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-8246|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-8246|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power output due to high power and torque with low RPM, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components for any signs of damage, and monitor for any signs of overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-8246|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-3855|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-3855|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the power system and consider a preventive maintenance check.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-3855|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-070|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-070|en": {
+    "severity": "critical",
+    "probable_cause": "Surcharge or higher mechanical demand than normal conditions.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components and monitor for any overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-070|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.21552211690662432
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.21197177192514124
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.13468556333788684
+      }
+    ]
+  },
+  "TRK-4643|fr": {
+    "severity": "high",
+    "probable_cause": "السبب المحتمل هو تآكل الأداة المتقدم مع تشغيل ميكانيكي غير طبيعي بمرتفع، مما يؤدي إلى تقليل السرعة التشغيلية وارتفاع درجة الحرارة المتبقية.",
+    "recommended_action": "قم بفحص الأداة بشكل مرئي، وتحقق من ظروف التشغيل وجدولة استبدالها.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Élevée",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4643|en": {
+    "severity": "critical",
+    "probable_cause": "High tool wear and low RPM indicate a combination of prolonged use or unfavorable operating conditions with a high mechanical load.",
+    "recommended_action": "Inspect the tool visually, check the operating conditions, and schedule its replacement.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-4643|ar": {
+    "severity": "high",
+    "probable_cause": "السبب المحتمل هو تآكل الأداة المتقدم مع تشغيل ميكانيكي غير طبيعي بمرتفع، مما يؤدي إلى تقليل السرعة التشغيلية وارتفاع درجة الحرارة المتبقية.",
+    "recommended_action": "قم بفحص الأداة بشكل مرئي، وتحقق من ظروف التشغيل وجدولة استبدالها.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "مرتفعة",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.20823704837356966
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.13504111519050568
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.09922578944794802
+      }
+    ]
+  },
+  "TRK-260|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-260|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the powertrain and mechanical components.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-260|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-3001|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.2155024109185847
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11783399734731628
+      },
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.10082964861016107
+      }
+    ]
+  },
+  "TRK-3001|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque, combined with high RPM.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.2155024109185847
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11783399734731628
+      },
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.10082964861016107
+      }
+    ]
+  },
+  "TRK-3001|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.2155024109185847
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11783399734731628
+      },
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.10082964861016107
+      }
+    ]
+  },
+  "TRK-4937|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4937|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power output due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the powertrain and consider a preventive maintenance check.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-4937|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-8308|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-8308|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components, and monitor for any signs of overheating. Perform a thorough inspection of the powertrain and mechanical components.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-8308|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-3021|fr": {
+    "severity": "medium",
+    "probable_cause": "Surcontrainte sur équipement renforcé",
+    "recommended_action": "Inspecter les composants fortement sollicités, ajuster la charge et planifier l'entretien.",
+    "urgency": "moyenne - dans les 72 h",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "Moyenne",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.20242582197277098
+      },
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.09370783279752043
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.09154695514456192
+      }
+    ]
+  },
+  "TRK-3021|en": {
+    "severity": "medium",
+    "probable_cause": "Surcontrainte due to high tool wear and high torque, with an unusual load or near-limit wear as a probable cause.",
+    "recommended_action": "Inspect components under high stress, adjust load if necessary, and plan maintenance.",
+    "urgency": "medium - within 72 hours",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "Medium",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.20242582197277098
+      },
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.09370783279752043
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.09154695514456192
+      }
+    ]
+  },
+  "TRK-3021|ar": {
+    "severity": "medium",
+    "probable_cause": "استخدام مكملات فوق الحد على المعدات المقوى",
+    "recommended_action": "فحص المكونات الأكثر إجهادا، وضبط الحمل، وجدولة الصيانة.",
+    "urgency": "متوسطة - خلال 72 ساعة",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "متوسطة",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.20242582197277098
+      },
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.09370783279752043
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.09154695514456192
+      }
+    ]
+  },
+  "TRK-3945|fr": {
+    "severity": "medium",
+    "probable_cause": "العوامل المحتملة هي تآكل الأداة المتقدم والجهد الميكانيكي المستمر أو غير المناسب.",
+    "recommended_action": "قم بتفحص الأداة بشكل مرئي، وتحقق من ظروف التشغيل وجدولة استبدالها. قلل من الجهد المطلوب وراقب درجات الحرارة قبل استئناف التشغيل.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Moyenne",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.22420928062805986
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.12517864274154583
+      },
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.09991632659571259
+      }
+    ]
+  },
+  "TRK-3945|en": {
+    "severity": "medium",
+    "probable_cause": "High tool wear and low RPM indicate a persistent mechanical load or inadequate cooling. The process temperature is also high, suggesting a potential issue with the cooling system or a mechanical load that is too high.",
+    "recommended_action": "Inspect the tool visually for advanced wear, check the operating conditions, and schedule its replacement. Monitor temperatures closely before resuming operations.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "Medium",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.22420928062805986
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.12517864274154583
+      },
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.09991632659571259
+      }
+    ]
+  },
+  "TRK-3945|ar": {
+    "severity": "medium",
+    "probable_cause": "العوامل المحتملة هي تآكل الأداة المتقدم والجهد الميكانيكي المستمر أو غير المناسب.",
+    "recommended_action": "قم بتفحص الأداة بشكل مرئي، وتحقق من ظروف التشغيل وجدولة استبدالها. قلل من الجهد المطلوب وراقب درجات الحرارة قبل استئناف التشغيل.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "twf_controle_outil_03"
+    ],
+    "severity_label": "متوسطة",
+    "_retrieval": [
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.22420928062805986
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.12517864274154583
+      },
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.09991632659571259
+      }
+    ]
+  },
+  "TRK-586|fr": {
+    "severity": "medium",
+    "probable_cause": "الضغط الزائد على المكونات المقوى بسبب التآكل المتقدم والقوة العالية",
+    "recommended_action": "فحص المكونات ذات التحميل العالي، تعديل الحمل وتحديد جدول الصيانة.",
+    "urgency": "متوسط - خلال 72 ساعة",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "Moyenne",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.17514901311450365
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.14239218404499843
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.06432337995173446
+      }
+    ]
+  },
+  "TRK-586|en": {
+    "severity": "medium",
+    "probable_cause": "High tool wear and torque, with power being low, suggest a combination of prolonged unusual load and potential near-limit wear.",
+    "recommended_action": "Inspect components under high stress, adjust load, and plan maintenance.",
+    "urgency": "medium - within 72 hours",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "Medium",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.17514901311450365
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.14239218404499843
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.06432337995173446
+      }
+    ]
+  },
+  "TRK-586|ar": {
+    "severity": "medium",
+    "probable_cause": "الضغط الزائد على المكونات المقوى بسبب التآكل المتقدم والقوة العالية",
+    "recommended_action": "فحص المكونات ذات التحميل العالي، تعديل الحمل وتحديد جدول الصيانة.",
+    "urgency": "متوسط - خلال 72 ساعة",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "متوسطة",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.17514901311450365
+      },
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.14239218404499843
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.06432337995173446
+      }
+    ]
+  },
+  "TRK-5909|en": {
+    "severity": "medium",
+    "probable_cause": "Reduced heat transfer or misinterpreted sensors.",
+    "recommended_action": "Check temperatures after vehicle stabilization and clean accessible cooling components.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "hdf_ecart_temperature_02"
+    ],
+    "severity_label": "Medium",
+    "_retrieval": [
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.21343709788891896
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.10073206100505647
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.09046928747407715
+      }
+    ]
+  },
+  "TRK-5909|ar": {
+    "severity": "medium",
+    "probable_cause": "انتقال الحرارة المخفض أو تفسير قياسات المكابس غير صحيح.",
+    "recommended_action": "تحقق من درجات الحرارة بعد الاستقرار وتنظيف المكونات المبردة القابلة للوصول.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "hdf_ecart_temperature_02"
+    ],
+    "severity_label": "متوسطة",
+    "_retrieval": [
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.21343709788891896
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.10073206100505647
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.09046928747407715
+      }
+    ]
+  },
+  "TRK-1418|fr": {
+    "severity": "high",
+    "probable_cause": "الضغط الزائد على المكونات المقوى بسبب الحمل غير العادي المستمر أو ارتداد قارب على الحد.",
+    "recommended_action": "تفحص المكونات ذات الحمل الشديد، تعديل الحمل وتحديد جدول الصيانة.",
+    "urgency": "متوسط - خلال 72 ساعة",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "Élevée",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.2197994406703923
+      },
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.10647225783112249
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.08072122522424652
+      }
+    ]
+  },
+  "TRK-1418|en": {
+    "severity": "medium",
+    "probable_cause": "High tool wear and high torque indicate that the equipment is experiencing excessive stress, possibly due to prolonged unusual load or nearing the limit of wear.",
+    "recommended_action": "Inspect components under high stress, adjust the load, and plan maintenance.",
+    "urgency": "medium - within 72 hours",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "Medium",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.2197994406703923
+      },
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.10647225783112249
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.08072122522424652
+      }
+    ]
+  },
+  "TRK-1418|ar": {
+    "severity": "high",
+    "probable_cause": "الضغط الزائد على المكونات المقوى بسبب الحمل غير العادي المستمر أو ارتداد قارب على الحد.",
+    "recommended_action": "تفحص المكونات ذات الحمل الشديد، تعديل الحمل وتحديد جدول الصيانة.",
+    "urgency": "متوسط - خلال 72 ساعة",
+    "sources": [
+      "osf_type_renforce_03"
+    ],
+    "severity_label": "مرتفعة",
+    "_retrieval": [
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.2197994406703923
+      },
+      {
+        "id": "hdf_regime_bas_03",
+        "score": 0.10647225783112249
+      },
+      {
+        "id": "twf_usure_progresse_02",
+        "score": 0.08072122522424652
+      }
+    ]
+  },
+  "TRK-7083|fr": {
+    "severity": "low",
+    "severity_label": "Faible",
+    "probable_cause": "Aucun signal de panne détecté",
+    "recommended_action": "Aucune action requise, surveillance habituelle",
+    "urgency": "Aucune",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-7083|en": {
+    "severity": "low",
+    "severity_label": "Low",
+    "probable_cause": "No failure signal detected",
+    "recommended_action": "No action required; continue routine monitoring",
+    "urgency": "None",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-7083|ar": {
+    "severity": "low",
+    "severity_label": "منخفضة",
+    "probable_cause": "لم يتم اكتشاف أي مؤشر على عطل",
+    "recommended_action": "لا يلزم اتخاذ إجراء؛ تابع المراقبة المعتادة",
+    "urgency": "لا يوجد",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-404|fr": {
+    "severity": "low",
+    "severity_label": "Faible",
+    "probable_cause": "Aucun signal de panne détecté",
+    "recommended_action": "Aucune action requise, surveillance habituelle",
+    "urgency": "Aucune",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-404|en": {
+    "severity": "low",
+    "severity_label": "Low",
+    "probable_cause": "No failure signal detected",
+    "recommended_action": "No action required; continue routine monitoring",
+    "urgency": "None",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-404|ar": {
+    "severity": "low",
+    "severity_label": "منخفضة",
+    "probable_cause": "لم يتم اكتشاف أي مؤشر على عطل",
+    "recommended_action": "لا يلزم اتخاذ إجراء؛ تابع المراقبة المعتادة",
+    "urgency": "لا يوجد",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-4117|fr": {
+    "severity": "low",
+    "severity_label": "Faible",
+    "probable_cause": "Aucun signal de panne détecté",
+    "recommended_action": "Aucune action requise, surveillance habituelle",
+    "urgency": "Aucune",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-4117|en": {
+    "severity": "low",
+    "severity_label": "Low",
+    "probable_cause": "No failure signal detected",
+    "recommended_action": "No action required; continue routine monitoring",
+    "urgency": "None",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-4117|ar": {
+    "severity": "low",
+    "severity_label": "منخفضة",
+    "probable_cause": "لم يتم اكتشاف أي مؤشر على عطل",
+    "recommended_action": "لا يلزم اتخاذ إجراء؛ تابع المراقبة المعتادة",
+    "urgency": "لا يوجد",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-5909|fr": {
+    "severity": "medium",
+    "probable_cause": "انتقال الحرارة المخفض أو تفسير قياسات المكابس غير صحيح.",
+    "recommended_action": "تحقق من درجات الحرارة بعد الاستقرار وتنظيف المكونات المبردة القابلة للوصول.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "hdf_ecart_temperature_02"
+    ],
+    "severity_label": "Moyenne",
+    "_retrieval": [
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.21343709788891896
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.10073206100505647
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.09046928747407715
+      }
+    ]
+  },
+  "TRK-4049|fr": {
+    "severity": "critical",
+    "probable_cause": " Couples insuffisant، روتاماتة منخفضة أو نقل غير فعال.",
+    "recommended_action": "تفحص السلسلة الميكانيكية، فحص التحديدات المتعلقة بالشحن وتنفيذ اختبار التشغيل.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "pwf_puissance_basse_01"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_basse_01",
+        "score": 0.2278611127117386
+      },
+      {
+        "id": "hdf_dissipation_faible_01",
+        "score": 0.09572056002517675
+      },
+      {
+        "id": "osf_surcharge_01",
+        "score": 0.07493454306609437
+      }
+    ]
+  },
+  "TRK-4049|en": {
+    "severity": "critical",
+    "probable_cause": "Insufficient mechanical power, low torque, and low power, indicating insufficient power or inefficient transmission.",
+    "recommended_action": "Inspect the mechanical chain, check the charging settings, and perform a functional test.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "pwf_puissance_basse_01"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_basse_01",
+        "score": 0.2278611127117386
+      },
+      {
+        "id": "hdf_dissipation_faible_01",
+        "score": 0.09572056002517675
+      },
+      {
+        "id": "osf_surcharge_01",
+        "score": 0.07493454306609437
+      }
+    ]
+  },
+  "TRK-4049|ar": {
+    "severity": "critical",
+    "probable_cause": "كوبles غير كافٍ، روتاماتة منخفضة أو نقل غير فعال.",
+    "recommended_action": "تفحص السلسلة الميكانيكية، فحص التحديدات المتعلقة بالشحن وتنفيذ اختبار التشغيل.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "pwf_puissance_basse_01"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_basse_01",
+        "score": 0.2278611127117386
+      },
+      {
+        "id": "hdf_dissipation_faible_01",
+        "score": 0.09572056002517675
+      },
+      {
+        "id": "osf_surcharge_01",
+        "score": 0.07493454306609437
+      }
+    ]
+  },
+  "TRK-1125|fr": {
+    "severity": "critical",
+    "probable_cause": "Surcharge ou demande mécanique supérieure aux conditions normales.",
+    "recommended_action": "Réduire immédiatement la charge, vérifier les organes mécaniques et contrôler l'absence de surchauffe.",
+    "urgency": "critique - immédiatement",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critique",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1125|en": {
+    "severity": "critical",
+    "probable_cause": "Excessive mechanical power output due to high power and torque with low rpm, indicating a high risk of overheating and potential mechanical failure.",
+    "recommended_action": "Immediately reduce the load, check the mechanical components for any signs of damage, and monitor for any signs of overheating.",
+    "urgency": "critical - immediately",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "Critical",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-1125|ar": {
+    "severity": "critical",
+    "probable_cause": "حمل زائد أو طلب ميكانيكي يفوق الظروف العادية.",
+    "recommended_action": "خفض الحمولة فوراً، فحص الأجزاء الميكانيكية، وتحكم في عدم وجود ارتفاع درجة الحرارة.",
+    "urgency": "حرجة - فوراً",
+    "sources": [
+      "pwf_puissance_haute_02"
+    ],
+    "severity_label": "حرجة",
+    "_retrieval": [
+      {
+        "id": "pwf_puissance_haute_02",
+        "score": 0.260667663299247
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.11468009995481057
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.0992426888352739
+      }
+    ]
+  },
+  "TRK-5735|fr": {
+    "severity": "high",
+    "probable_cause": "حالة التشغيل غير المواتية أو الحمل الزائد على المحرك في حالة تشغيله بسرعة منخفضة مع وجود عبء ثقيل.",
+    "recommended_action": "مراقبة سرعة المحرك، تقليل العبء، وفحص المكونات التي تتعرض للقوة.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "pwf_combinaison_rpm_couple_03"
+    ],
+    "severity_label": "Élevée",
+    "_retrieval": [
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.17568119175842206
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.14668922915207522
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.13863346793658243
+      }
+    ]
+  },
+  "TRK-5735|en": {
+    "severity": "high",
+    "probable_cause": "Charge excessive at low RPM or mechanical efficiency loss.",
+    "recommended_action": "Monitor engine RPM, reduce load and inspect components subjected to torque.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "pwf_combinaison_rpm_couple_03"
+    ],
+    "severity_label": "High",
+    "_retrieval": [
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.17568119175842206
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.14668922915207522
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.13863346793658243
+      }
+    ]
+  },
+  "TRK-5735|ar": {
+    "severity": "high",
+    "probable_cause": "حالة التشغيل غير المواتية أو الحمل الزائد على المحرك في حالة تشغيله بسرعة منخفضة مع وجود عبء ثقيل.",
+    "recommended_action": "مراقبة سرعة المحرك، تقليل العبء، وفحص المكونات التي تتعرض للقوة.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "pwf_combinaison_rpm_couple_03"
+    ],
+    "severity_label": "مرتفعة",
+    "_retrieval": [
+      {
+        "id": "pwf_combinaison_rpm_couple_03",
+        "score": 0.17568119175842206
+      },
+      {
+        "id": "twf_controle_outil_03",
+        "score": 0.14668922915207522
+      },
+      {
+        "id": "osf_type_renforce_03",
+        "score": 0.13863346793658243
+      }
+    ]
+  },
+  "TRK-3761|fr": {
+    "severity": "high",
+    "probable_cause": "انتقال الحرارة المخفض أو تفسير أجهزة الاستشعار بشكل خاطئ.",
+    "recommended_action": "تحقق من درجات الحرارة بعد الاستقرار وتنظيف المكونات المبردة القابلة للوصول.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "hdf_ecart_temperature_02"
+    ],
+    "severity_label": "Élevée",
+    "_retrieval": [
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.20048486481209465
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.12511639226459578
+      },
+      {
+        "id": "pwf_puissance_basse_01",
+        "score": 0.12096515759679828
+      }
+    ]
+  },
+  "TRK-3761|en": {
+    "severity": "high",
+    "probable_cause": "Reduced heat transfer or misinterpreted sensors.",
+    "recommended_action": "Check temperatures after vehicle stabilization and clean accessible cooling components.",
+    "urgency": "high - within 24 hours",
+    "sources": [
+      "hdf_ecart_temperature_02"
+    ],
+    "severity_label": "High",
+    "_retrieval": [
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.20048486481209465
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.12511639226459578
+      },
+      {
+        "id": "pwf_puissance_basse_01",
+        "score": 0.12096515759679828
+      }
+    ]
+  },
+  "TRK-3761|ar": {
+    "severity": "high",
+    "probable_cause": "انتقال الحرارة المخفض أو تفسير أجهزة الاستشعار بشكل خاطئ.",
+    "recommended_action": "تحقق من درجات الحرارة بعد الاستقرار وتنظيف المكونات المبردة القابلة للوصول.",
+    "urgency": "عالية - خلال 24 ساعة",
+    "sources": [
+      "hdf_ecart_temperature_02"
+    ],
+    "severity_label": "مرتفعة",
+    "_retrieval": [
+      {
+        "id": "hdf_ecart_temperature_02",
+        "score": 0.20048486481209465
+      },
+      {
+        "id": "rnf_confirmation_03",
+        "score": 0.12511639226459578
+      },
+      {
+        "id": "pwf_puissance_basse_01",
+        "score": 0.12096515759679828
+      }
+    ]
+  },
+  "TRK-8768|fr": {
+    "severity": "low",
+    "severity_label": "Faible",
+    "probable_cause": "Aucun signal de panne détecté",
+    "recommended_action": "Aucune action requise, surveillance habituelle",
+    "urgency": "Aucune",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-8768|en": {
+    "severity": "low",
+    "severity_label": "Low",
+    "probable_cause": "No failure signal detected",
+    "recommended_action": "No action required; continue routine monitoring",
+    "urgency": "None",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
+  },
+  "TRK-8768|ar": {
+    "severity": "low",
+    "severity_label": "منخفضة",
+    "probable_cause": "لم يتم اكتشاف أي مؤشر على عطل",
+    "recommended_action": "لا يلزم اتخاذ إجراء؛ تابع المراقبة المعتادة",
+    "urgency": "لا يوجد",
+    "sources": [],
+    "_retrieval": [],
+    "_guardrail": "below_threshold"
   }
 }
