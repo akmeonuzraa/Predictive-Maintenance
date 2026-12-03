@@ -269,7 +269,7 @@ def _check_ollama(host, model):
     _ollama_checked = True
 
 
-def call_llm(system, messages):
+def call_llm(system, messages, num_predict=700, structured=True):
     global _llm_call_count, _last_call_metrics
     provider, endpoint, model = _settings()
     started = time.perf_counter()
@@ -283,7 +283,9 @@ def call_llm(system, messages):
                 user_payload = json.loads(message.get("content", ""))
             except (TypeError, json.JSONDecodeError):
                 continue
-            target_language = user_payload.get("target_language")
+            target_language = user_payload.get(
+                "target_language", user_payload.get("language")
+            )
             if target_language == "ar":
                 ollama_messages.append(
                     {
@@ -313,21 +315,22 @@ def call_llm(system, messages):
             "model": model,
             "messages": ollama_messages,
             "stream": False,
-            "format": RESPONSE_SCHEMA,
             "options": {
                 "temperature": 0,
                 "num_ctx": NUM_CTX,
-                "num_predict": 700,
+                "num_predict": num_predict,
             },
             "keep_alive": "30m",
         }
+        if structured:
+            request_body["format"] = RESPONSE_SCHEMA
         try:
             response = requests.post(
                 f"{endpoint}/api/chat",
                 json=request_body,
                 timeout=OLLAMA_TIMEOUT,
             )
-            if response.status_code >= 400:
+            if structured and response.status_code >= 400:
                 body = response.text.lower()
                 if any(term in body for term in ("json schema", "invalid format", "unsupported format")):
                     request_body["format"] = "json"
@@ -345,14 +348,18 @@ def call_llm(system, messages):
         prompt_eval_count = payload.get("prompt_eval_count")
     else:
         client = _get_client()
-        response = client.messages.create(
-            model=model,
-            max_tokens=700,
-            system=system,
-            messages=messages,
-            output_config={"format": {"type": "json_schema", "schema": RESPONSE_SCHEMA}},
-            extra_body={"temperature": 0},
-        )
+        request = {
+            "model": model,
+            "max_tokens": num_predict,
+            "system": system,
+            "messages": messages,
+            "extra_body": {"temperature": 0},
+        }
+        if structured:
+            request["output_config"] = {
+                "format": {"type": "json_schema", "schema": RESPONSE_SCHEMA}
+            }
+        response = client.messages.create(**request)
         text = "".join(
             block.text for block in response.content if getattr(block, "text", None)
         )
