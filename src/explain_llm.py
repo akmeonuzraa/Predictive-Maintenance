@@ -17,6 +17,7 @@ PREDICTIONS_PATH = ROOT / "data" / "predictions.csv"
 THRESHOLD_PATH = ROOT / "models" / "threshold.json"
 LOG_PATH = ROOT / "logs" / "explain.log"
 SEVERITIES = {"low", "medium", "high", "critical"}
+MIN_SCORE = 0.147
 NUM_CTX = 8192
 OLLAMA_TIMEOUT = 120
 RESPONSE_KEYS = {
@@ -26,9 +27,10 @@ RESPONSE_KEYS = {
     "urgency",
     "sources",
 }
-SYSTEM_PROMPT = """You are a maintenance assistant for a truck fleet. Use ONLY the supplied documents and the supplied sensor facts. Never invent causes, part names, numbers or procedures that are not in them. If the documents do not match the drivers, say so in probable_cause. Answer with a single JSON object and nothing else, with exactly these keys: severity (one of "low","medium","high","critical"), probable_cause (string), recommended_action (string, concrete steps), urgency (string, with a delay), sources (list of the document ids you actually used). Write all string values in the requested language; keep keys and the severity enum in English. Keep feature names (tool_wear, torque...) and numbers unchanged. CRITICAL LANGUAGE RULE: when target_language is "ar", probable_cause, recommended_action, and urgency MUST be written exclusively in Modern Standard Arabic using Arabic script. Do not write these values in French or English, even though the documents are in French."""
+SYSTEM_PROMPT = """You are a maintenance assistant for a truck fleet. Use ONLY the supplied documents and the supplied sensor facts. Never invent causes, part names, numbers or procedures that are not in them. If the documents do not match the drivers, say so in probable_cause. Answer with a single JSON object and nothing else, with exactly these keys: severity (one of "low","medium","high","critical"), probable_cause (string), recommended_action (string, concrete steps), urgency (string, with a delay), sources (list of the document ids you actually used). Write all string values in the requested language; keep keys and the severity enum in English. Keep feature names (tool_wear, torque...) and numbers unchanged. When target_language is "en", write all prose values in English. CRITICAL LANGUAGE RULE: when target_language is "ar", probable_cause, recommended_action, and urgency MUST be written exclusively in Modern Standard Arabic using Arabic script. Do not write these values in French or English, even though the documents are in French."""
 
 _predictions = None
+_threshold = None
 _client = None
 _logger = None
 _ollama_checked = False
@@ -74,12 +76,90 @@ def load_predictions():
     return _predictions
 
 
-def build_messages(row, docs, language):
-    if language not in {"fr", "ar"}:
-        raise ValueError("language must be 'fr' or 'ar'")
+def load_threshold():
+    global _threshold
+    if _threshold is None:
+        with THRESHOLD_PATH.open("r", encoding="utf-8") as handle:
+            _threshold = float(json.load(handle)["threshold"])
+    return _threshold
 
-    with THRESHOLD_PATH.open("r", encoding="utf-8") as handle:
-        threshold = float(json.load(handle)["threshold"])
+
+def _severity_label(severity, language):
+    labels = {
+        "fr": {"low": "Faible", "medium": "Moyenne", "high": "Élevée", "critical": "Critique"},
+        "en": {"low": "Low", "medium": "Medium", "high": "High", "critical": "Critical"},
+        "ar": {"low": "منخفضة", "medium": "متوسطة", "high": "مرتفعة", "critical": "حرجة"},
+    }
+    return labels[language][severity]
+
+
+def _guardrail_response(severity, probable_cause, recommended_action, urgency,
+                        language, guardrail, docs=()):
+    return {
+        "severity": severity,
+        "severity_label": _severity_label(severity, language),
+        "probable_cause": probable_cause,
+        "recommended_action": recommended_action,
+        "urgency": urgency,
+        "sources": [],
+        "_retrieval": [
+            {"id": document["id"], "score": document["score"]}
+            for document in docs
+        ],
+        "_guardrail": guardrail,
+    }
+
+
+def _below_threshold_response(language):
+    text = {
+        "fr": (
+            "Aucun signal de panne détecté",
+            "Aucune action requise, surveillance habituelle",
+            "Aucune",
+        ),
+        "en": (
+            "No failure signal detected",
+            "No action required; continue routine monitoring",
+            "None",
+        ),
+        "ar": (
+            "لم يتم اكتشاف أي مؤشر على عطل",
+            "لا يلزم اتخاذ إجراء؛ تابع المراقبة المعتادة",
+            "لا يوجد",
+        ),
+    }
+    return _guardrail_response(
+        "low", *text[language], language, "below_threshold"
+    )
+
+
+def _insufficient_info_response(language, docs):
+    text = {
+        "fr": (
+            "Informations insuffisantes",
+            "Effectuer une inspection manuelle standard",
+            "dans les 72 h",
+        ),
+        "en": (
+            "insufficient information",
+            "Perform a standard manual inspection",
+            "within 72 h",
+        ),
+        "ar": (
+            "معلومات غير كافية",
+            "إجراء فحص يدوي قياسي",
+            "خلال 72 ساعة",
+        ),
+    }
+    return _guardrail_response(
+        "medium", *text[language], language, "insufficient_info", docs
+    )
+
+
+def build_messages(row, docs, language):
+    if language not in {"fr", "en", "ar"}:
+        raise ValueError("language must be 'fr', 'en', or 'ar'")
+    threshold = load_threshold()
 
     drivers = []
     for number in range(1, 4):
@@ -203,7 +283,8 @@ def call_llm(system, messages):
                 user_payload = json.loads(message.get("content", ""))
             except (TypeError, json.JSONDecodeError):
                 continue
-            if user_payload.get("target_language") == "ar":
+            target_language = user_payload.get("target_language")
+            if target_language == "ar":
                 ollama_messages.append(
                     {
                         "role": "user",
@@ -212,6 +293,18 @@ def call_llm(system, messages):
                             "النصية باللغة العربية الفصحى وبالحروف العربية فقط. لا تكتب "
                             "بالفرنسية أو الإنجليزية. Keep JSON keys, severity, feature "
                             "names, and numbers unchanged."
+                        ),
+                    }
+                )
+            elif target_language == "en":
+                ollama_messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            "Mandatory output language: English only. Write every prose "
+                            "value in English; do not copy French wording from the "
+                            "documents. Keep JSON keys, severity, feature names, and "
+                            "numbers unchanged."
                         ),
                     }
                 )
@@ -287,19 +380,37 @@ def call_llm(system, messages):
 
 
 def explain(truck_id, language="fr"):
+    global _last_call_metrics
     started = time.perf_counter()
     retry_used = False
     valid = False
+    guardrail = "none"
+    llm_called = False
+    _last_call_metrics = {}
 
     try:
+        if language not in {"fr", "en", "ar"}:
+            raise ValueError("language must be 'fr', 'en', or 'ar'")
         predictions = load_predictions()
         try:
             row = predictions.loc[truck_id]
         except KeyError as exc:
             raise KeyError(f"Unknown truck_id: {truck_id}") from exc
 
+        if float(row["risk"]) < load_threshold():
+            guardrail = "below_threshold"
+            result = _below_threshold_response(language)
+            valid = True
+            return result
+
         drivers = drivers_from_row(row)
         docs = retrieve(drivers, k=3, diverse=True)
+        if not docs or float(docs[0]["score"]) < MIN_SCORE:
+            guardrail = "insufficient_info"
+            result = _insufficient_info_response(language, docs)
+            valid = True
+            return result
+
         system, messages = build_messages(row, docs, language)
         parse_error = None
         for attempt in range(2):
@@ -309,6 +420,7 @@ def explain(truck_id, language="fr"):
                 request_messages.append(
                     {"role": "user", "content": "Return valid JSON only."}
                 )
+            llm_called = True
             text = call_llm(system, request_messages)
             try:
                 result = _extract_json(text)
@@ -332,6 +444,7 @@ def explain(truck_id, language="fr"):
         result["sources"] = [
             source for source in result["sources"] if source in retrieved_ids
         ]
+        result["severity_label"] = _severity_label(result["severity"], language)
         result["_retrieval"] = [
             {"id": document["id"], "score": document["score"]} for document in docs
         ]
@@ -342,7 +455,8 @@ def explain(truck_id, language="fr"):
         metrics = _last_call_metrics
         _get_logger().info(
             "truck_id=%s language=%s provider=%s model=%s latency_seconds=%.3f "
-            "llm_latency_seconds=%.3f prompt_eval_count=%s retry_used=%s valid=%s",
+            "llm_latency_seconds=%.3f prompt_eval_count=%s retry_used=%s valid=%s "
+            "guardrail=%s llm_called=%s",
             truck_id,
             language,
             metrics.get("provider", provider),
@@ -352,4 +466,6 @@ def explain(truck_id, language="fr"):
             metrics.get("prompt_eval_count"),
             retry_used,
             valid,
+            guardrail,
+            llm_called,
         )
