@@ -1,0 +1,355 @@
+import json
+import logging
+import os
+import re
+import time
+from pathlib import Path
+
+import pandas as pd
+from dotenv import load_dotenv
+import requests
+
+from retrieval import drivers_from_row, retrieve
+
+
+ROOT = Path(__file__).resolve().parent.parent
+PREDICTIONS_PATH = ROOT / "data" / "predictions.csv"
+THRESHOLD_PATH = ROOT / "models" / "threshold.json"
+LOG_PATH = ROOT / "logs" / "explain.log"
+SEVERITIES = {"low", "medium", "high", "critical"}
+NUM_CTX = 8192
+OLLAMA_TIMEOUT = 120
+RESPONSE_KEYS = {
+    "severity",
+    "probable_cause",
+    "recommended_action",
+    "urgency",
+    "sources",
+}
+SYSTEM_PROMPT = """You are a maintenance assistant for a truck fleet. Use ONLY the supplied documents and the supplied sensor facts. Never invent causes, part names, numbers or procedures that are not in them. If the documents do not match the drivers, say so in probable_cause. Answer with a single JSON object and nothing else, with exactly these keys: severity (one of "low","medium","high","critical"), probable_cause (string), recommended_action (string, concrete steps), urgency (string, with a delay), sources (list of the document ids you actually used). Write all string values in the requested language; keep keys and the severity enum in English. Keep feature names (tool_wear, torque...) and numbers unchanged. CRITICAL LANGUAGE RULE: when target_language is "ar", probable_cause, recommended_action, and urgency MUST be written exclusively in Modern Standard Arabic using Arabic script. Do not write these values in French or English, even though the documents are in French."""
+
+_predictions = None
+_client = None
+_logger = None
+_ollama_checked = False
+_llm_call_count = 0
+_last_call_metrics = {}
+
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "severity": {"type": "string", "enum": sorted(SEVERITIES)},
+        "probable_cause": {"type": "string"},
+        "recommended_action": {"type": "string"},
+        "urgency": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": sorted(RESPONSE_KEYS),
+    "additionalProperties": False,
+}
+
+
+class ExplanationError(ValueError):
+    """Raised when the model fails to return a valid explanation object."""
+
+
+def _get_logger():
+    global _logger
+    if _logger is None:
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _logger = logging.getLogger("explain_llm")
+        _logger.setLevel(logging.INFO)
+        _logger.propagate = False
+        if not _logger.handlers:
+            handler = logging.FileHandler(LOG_PATH, encoding="utf-8")
+            handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+            _logger.addHandler(handler)
+    return _logger
+
+
+def load_predictions():
+    global _predictions
+    if _predictions is None:
+        _predictions = pd.read_csv(PREDICTIONS_PATH).set_index("vehicle_id")
+    return _predictions
+
+
+def build_messages(row, docs, language):
+    if language not in {"fr", "ar"}:
+        raise ValueError("language must be 'fr' or 'ar'")
+
+    with THRESHOLD_PATH.open("r", encoding="utf-8") as handle:
+        threshold = float(json.load(handle)["threshold"])
+
+    drivers = []
+    for number in range(1, 4):
+        drivers.append(
+            {
+                "name": row[f"driver_{number}"],
+                "direction": row[f"driver_{number}_dir"],
+                "actual_value": row[f"driver_{number}_value"],
+                "shap_weight": row[f"driver_{number}_shap"],
+            }
+        )
+
+    user_content = json.dumps(
+        {
+            "truck_id": str(row.name),
+            "risk_percentage": round(float(row["risk"]) * 100, 2),
+            "alert_threshold": threshold,
+            "drivers": drivers,
+            "target_language": language,
+            "retrieved_documents": [
+                {
+                    "id": document["id"],
+                    "score": document["score"],
+                    "text": document["text"],
+                }
+                for document in docs
+            ],
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+    return SYSTEM_PROMPT, [{"role": "user", "content": user_content}]
+
+
+def _extract_json(text):
+    content = text.strip()
+    if content.startswith("```"):
+        content = re.sub(r"^```(?:json)?\s*", "", content, flags=re.IGNORECASE)
+        content = re.sub(r"\s*```$", "", content)
+    parsed = json.loads(content)
+    if not isinstance(parsed, dict):
+        raise ExplanationError("LLM response must be a JSON object")
+    if set(parsed) != RESPONSE_KEYS:
+        raise ExplanationError(
+            "LLM response keys must be exactly: " + ", ".join(sorted(RESPONSE_KEYS))
+        )
+    if not isinstance(parsed["severity"], str) or parsed["severity"] not in SEVERITIES:
+        raise ExplanationError("LLM response has an invalid severity")
+    for key in ("probable_cause", "recommended_action", "urgency"):
+        if not isinstance(parsed[key], str):
+            raise ExplanationError(f"LLM response field {key} must be a string")
+    if not isinstance(parsed["sources"], list) or not all(
+        isinstance(source, str) for source in parsed["sources"]
+    ):
+        raise ExplanationError("LLM response sources must be a list of strings")
+    return parsed
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        load_dotenv(ROOT / ".env", override=False)
+        if not os.getenv("ANTHROPIC_API_KEY"):
+            raise RuntimeError(
+                "LLM_PROVIDER=anthropic requires ANTHROPIC_API_KEY in .env"
+            )
+        from anthropic import Anthropic
+
+        _client = Anthropic()
+    return _client
+
+
+def _settings():
+    load_dotenv(ROOT / ".env", override=False)
+    provider = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
+    if provider == "ollama":
+        return provider, os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/"), os.getenv(
+            "OLLAMA_MODEL", "qwen2.5:7b-instruct"
+        )
+    if provider == "anthropic":
+        return provider, "", os.getenv(
+            "ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"
+        )
+    raise ValueError(f"Unsupported LLM_PROVIDER: {provider}")
+
+
+def _check_ollama(host, model):
+    global _ollama_checked
+    if _ollama_checked:
+        return
+    try:
+        response = requests.get(f"{host}/api/tags", timeout=5)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            f"Ollama server is unavailable at {host}. Start it with `ollama serve`."
+        ) from exc
+
+    installed = {
+        item.get("name", "")
+        for item in response.json().get("models", [])
+    }
+    if model not in installed:
+        raise RuntimeError(
+            f"Ollama model '{model}' is missing. Run `ollama pull {model}`."
+        )
+    _ollama_checked = True
+
+
+def call_llm(system, messages):
+    global _llm_call_count, _last_call_metrics
+    provider, endpoint, model = _settings()
+    started = time.perf_counter()
+    prompt_eval_count = None
+
+    if provider == "ollama":
+        _check_ollama(endpoint, model)
+        ollama_messages = [{"role": "system", "content": system}, *messages]
+        for message in reversed(messages):
+            try:
+                user_payload = json.loads(message.get("content", ""))
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if user_payload.get("target_language") == "ar":
+                ollama_messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            "Mandatory output language: Arabic only. اكتب جميع القيم "
+                            "النصية باللغة العربية الفصحى وبالحروف العربية فقط. لا تكتب "
+                            "بالفرنسية أو الإنجليزية. Keep JSON keys, severity, feature "
+                            "names, and numbers unchanged."
+                        ),
+                    }
+                )
+            break
+        request_body = {
+            "model": model,
+            "messages": ollama_messages,
+            "stream": False,
+            "format": RESPONSE_SCHEMA,
+            "options": {
+                "temperature": 0,
+                "num_ctx": NUM_CTX,
+                "num_predict": 700,
+            },
+            "keep_alive": "30m",
+        }
+        try:
+            response = requests.post(
+                f"{endpoint}/api/chat",
+                json=request_body,
+                timeout=OLLAMA_TIMEOUT,
+            )
+            if response.status_code >= 400:
+                body = response.text.lower()
+                if any(term in body for term in ("json schema", "invalid format", "unsupported format")):
+                    request_body["format"] = "json"
+                    response = requests.post(
+                        f"{endpoint}/api/chat",
+                        json=request_body,
+                        timeout=OLLAMA_TIMEOUT,
+                    )
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            raise RuntimeError(f"Ollama chat request failed: {exc}") from exc
+
+        payload = response.json()
+        text = payload.get("message", {}).get("content", "")
+        prompt_eval_count = payload.get("prompt_eval_count")
+    else:
+        client = _get_client()
+        response = client.messages.create(
+            model=model,
+            max_tokens=700,
+            system=system,
+            messages=messages,
+            output_config={"format": {"type": "json_schema", "schema": RESPONSE_SCHEMA}},
+            extra_body={"temperature": 0},
+        )
+        text = "".join(
+            block.text for block in response.content if getattr(block, "text", None)
+        )
+
+    latency = time.perf_counter() - started
+    _llm_call_count += 1
+    is_first_call = _llm_call_count == 1
+    _last_call_metrics = {
+        "provider": provider,
+        "model": model,
+        "latency_seconds": latency,
+        "call_number": _llm_call_count,
+        "prompt_eval_count": prompt_eval_count,
+    }
+    if provider == "ollama":
+        print(
+            f"Ollama prompt_eval_count={prompt_eval_count} num_ctx={NUM_CTX} "
+            f"below_num_ctx={prompt_eval_count is not None and prompt_eval_count < NUM_CTX}"
+        )
+    print(
+        f"LLM call {provider}/{model}: {latency:.3f}s "
+        f"({'first call; includes model load if cold' if is_first_call else 'subsequent call'})"
+    )
+    return text
+
+
+def explain(truck_id, language="fr"):
+    started = time.perf_counter()
+    retry_used = False
+    valid = False
+
+    try:
+        predictions = load_predictions()
+        try:
+            row = predictions.loc[truck_id]
+        except KeyError as exc:
+            raise KeyError(f"Unknown truck_id: {truck_id}") from exc
+
+        drivers = drivers_from_row(row)
+        docs = retrieve(drivers, k=3, diverse=True)
+        system, messages = build_messages(row, docs, language)
+        parse_error = None
+        for attempt in range(2):
+            retry_used = attempt == 1
+            request_messages = list(messages)
+            if retry_used:
+                request_messages.append(
+                    {"role": "user", "content": "Return valid JSON only."}
+                )
+            text = call_llm(system, request_messages)
+            try:
+                result = _extract_json(text)
+                parse_error = None
+                break
+            except (json.JSONDecodeError, ExplanationError) as exc:
+                parse_error = exc
+        if parse_error is not None:
+            raise ExplanationError(
+                f"LLM failed to return valid JSON after one retry: {parse_error}"
+            ) from parse_error
+
+        retrieved_ids = {document["id"] for document in docs}
+        unknown_sources = [source for source in result["sources"] if source not in retrieved_ids]
+        if unknown_sources:
+            _get_logger().warning(
+                "truck_id=%s unknown_sources=%s",
+                truck_id,
+                unknown_sources,
+            )
+        result["sources"] = [
+            source for source in result["sources"] if source in retrieved_ids
+        ]
+        result["_retrieval"] = [
+            {"id": document["id"], "score": document["score"]} for document in docs
+        ]
+        valid = True
+        return result
+    finally:
+        provider, _, model = _settings()
+        metrics = _last_call_metrics
+        _get_logger().info(
+            "truck_id=%s language=%s provider=%s model=%s latency_seconds=%.3f "
+            "llm_latency_seconds=%.3f prompt_eval_count=%s retry_used=%s valid=%s",
+            truck_id,
+            language,
+            metrics.get("provider", provider),
+            metrics.get("model", model),
+            time.perf_counter() - started,
+            metrics.get("latency_seconds", 0.0),
+            metrics.get("prompt_eval_count"),
+            retry_used,
+            valid,
+        )
